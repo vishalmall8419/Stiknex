@@ -163,6 +163,19 @@ ${signatureLoaderHtml}
           </p>
         </section>
 
+        <!-- Featured On Badges (Pre-rendered for non-JS crawlers & badge verifiers) -->
+        <section style="margin-top: 32px; text-align: center;">
+          <h2 style="font-size: 14px; font-weight: 800; color: #134E5E; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px;">Featured On</h2>
+          <div style="display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;">
+            <a href="https://startupbase.io/products/stiknex?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light" target="_blank" rel="noopener noreferrer">
+              <img src="https://statics.startupbase.io/site/badges/launched-on-sb.svg" alt="Launched on StartupBase" height="55" style="height:55px;width:auto;" />
+            </a>
+            <a href="https://launchbuff.com/products/stiknex-nwzlsk" target="_blank" rel="noopener noreferrer" title="Featured on LaunchBuff">
+              <img src="https://launchbuff.com/badge-featured-dark.svg" alt="Featured on LaunchBuff" width="256" height="80" style="height:55px;width:auto;" />
+            </a>
+          </div>
+        </section>
+
         <!-- Global Site Footer -->
         <footer style="margin-top: 56px; padding-top: 24px; border-top: 1px solid #EADFD5; text-align: center; font-size: 13px; color: #64748b;">
           <p style="margin-bottom: 12px;">&copy; 2026 Stiknex. All rights reserved. Created by Vishal Mall.</p>
