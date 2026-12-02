@@ -28,6 +28,7 @@ import {
 import { useAppContext } from "../../context/AppContext";
 import ExtensionModal from "../../Component/ExtensionModal";
 import AdBanner from "../../Component/Ad/AdBanner";
+import ConnectedPlatformsStrip from "../../Component/ConnectedPlatformsStrip";
 
 const HomeBlogSection = lazy(() => import("./HomeBlogSection"));
 
@@ -1175,6 +1176,11 @@ export default function LandingPage() {
           9B. COMPACT SINGLE AD SLOT ABOVE FOOTER
           ======================================================== */}
       <AdBanner compact format="horizontal" />
+
+      {/* ========================================================
+          9C. VERIFIED & CONNECTED PLATFORMS (SEO / GEO / AEO)
+          ======================================================== */}
+      <ConnectedPlatformsStrip darkMode={darkMode} />
 
       {/* ========================================================
           10. FOOTER (Matching Circle's Studio Footer with Sitemap)
