@@ -138,7 +138,7 @@ const CONNECTED_PLATFORMS = [
 const ConnectedPlatformsStrip = ({ darkMode = false }) => {
   const renderTrack = (isClone = false) => (
     <ul
-      className="flex items-center gap-4 pr-4 list-none m-0 p-0"
+      className="flex items-center gap-2.5 pr-2.5 sm:gap-3.5 sm:pr-3.5 lg:gap-4 lg:pr-4 list-none m-0 p-0"
       aria-hidden={isClone ? "true" : undefined}
     >
       <li className="shrink-0">
@@ -147,7 +147,7 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={isClone ? -1 : undefined}
-          className="inline-block hover:opacity-90 transition-opacity"
+          className="inline-flex items-center transition-all duration-300 ease-out hover:-translate-y-0.5 hover:opacity-95"
         >
           <img
             src="https://statics.startupbase.io/site/badges/launched-on-sb.svg"
@@ -155,7 +155,7 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
             height="55"
             loading="lazy"
             decoding="async"
-            style={{ height: "55px", width: "auto" }}
+            className="h-[44px] sm:h-[50px] lg:h-[55px] w-auto"
           />
         </a>
       </li>
@@ -167,7 +167,7 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
           rel="noopener noreferrer"
           title="Featured on LaunchBuff"
           tabIndex={isClone ? -1 : undefined}
-          className="inline-block hover:opacity-90 transition-opacity"
+          className="inline-flex items-center transition-all duration-300 ease-out hover:-translate-y-0.5 hover:opacity-95"
         >
           <img
             src="https://launchbuff.com/badge-featured-dark.svg"
@@ -176,7 +176,7 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
             height="80"
             loading="lazy"
             decoding="async"
-            style={{ height: "55px", width: "auto" }}
+            className="h-[44px] sm:h-[50px] lg:h-[55px] w-auto"
           />
         </a>
       </li>
@@ -190,9 +190,9 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
             tabIndex={isClone ? -1 : undefined}
             title={`${item.label} ${item.name}`}
             style={item.badgeStyle}
-            className="inline-flex items-center gap-3 px-4 h-[55px] rounded-xl border transition-transform shadow-sm hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 sm:gap-2.5 lg:gap-3 px-3 sm:px-3.5 lg:px-4 h-[44px] sm:h-[50px] lg:h-[55px] rounded-lg sm:rounded-xl border transition-all duration-300 ease-out shadow-sm hover:-translate-y-0.5 hover:shadow-md"
           >
-            <span className="w-8 h-8 rounded-lg bg-white/95 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+            <span className="w-6 h-6 sm:w-7 sm:h-7 lg:w-8 lg:h-8 rounded-md sm:rounded-lg bg-white/95 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
               <img
                 src={`https://www.google.com/s2/favicons?domain=${item.domain}&sz=64`}
                 alt=""
@@ -200,17 +200,17 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
                 height="20"
                 loading="lazy"
                 decoding="async"
-                className="w-5 h-5 object-contain"
+                className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 object-contain"
               />
             </span>
             <span className="flex flex-col leading-tight text-left">
               <span
-                className="text-[10px] font-bold uppercase tracking-wider"
+                className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
                 style={{ color: item.subColor }}
               >
                 {item.label}
               </span>
-              <span className="text-sm font-extrabold tracking-tight">
+              <span className="text-xs sm:text-sm font-extrabold tracking-tight whitespace-nowrap">
                 {item.name}
               </span>
             </span>
@@ -223,13 +223,13 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
   return (
     <section
       aria-label="Featured On"
-      className={`border-t py-8 transition-colors overflow-hidden ${
+      className={`border-t py-6 sm:py-8 lg:py-10 transition-colors overflow-hidden ${
         darkMode ? "bg-slate-950/90 border-slate-800/80" : "bg-[#FAF6F1]/70 border-[#EADFD5]"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 mb-5 text-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-4 sm:mb-5 text-center">
         <h2
-          className={`text-xs font-extrabold uppercase tracking-widest ${
+          className={`text-[11px] sm:text-xs font-extrabold uppercase tracking-widest ${
             darkMode ? "text-teal-400" : "text-[#134E5E]"
           }`}
         >
@@ -237,8 +237,8 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
         </h2>
       </div>
 
-      <div className="stiknex-marquee-wrap relative w-full overflow-hidden">
-        <div className="stiknex-marquee-track">
+      <div className="stiknex-marquee-wrap relative w-full max-w-[1600px] mx-auto overflow-hidden">
+        <div className="stiknex-marquee-track py-1">
           {renderTrack(false)}
           {renderTrack(true)}
         </div>
