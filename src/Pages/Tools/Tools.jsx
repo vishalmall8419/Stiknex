@@ -284,15 +284,45 @@ const Tools = ({ directSlug = null }) => {
 
   const activeToolData = useMemo(() => {
     if (!activeSlug) return null;
-    return (
+    const found =
       toolsData.find(
         (t) =>
           t.slug === activeSlug ||
           t.id === activeSlug ||
           (Array.isArray(t.aliases) && t.aliases.includes(activeSlug))
-      ) || null
-    );
-  }, [activeSlug]);
+      ) || null;
+    if (found) return found;
+    if (directSlug && seoConfig[`/${directSlug}`]) {
+      const s = seoConfig[`/${directSlug}`];
+      const title = s.h1 ? s.h1.replace(/^Free Online\s+/i, "") : directSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      return {
+        id: directSlug,
+        slug: directSlug,
+        aliases: [],
+        icon: "fa-solid fa-calculator",
+        category: "calculators",
+        categoryName: "Calculators & Converters",
+        title,
+        h1: s.h1 || `Free Online ${title}`,
+        tagline: s.description || "",
+        keywords: s.keywords || "",
+        engine: "calculators",
+        howTo: [
+          `Open the interactive ${title} workspace above.`,
+          "Enter your values or select units.",
+          "Review the live, accurate calculation results rendered instantly in your browser."
+        ],
+        features: [
+          "100% Client-Side Privacy — zero server uploads",
+          "Instant real-time computation without page reloads",
+          "Works on mobile, tablet, and desktop viewports"
+        ],
+        guide: s.description || "",
+        related: (TIER1_RELATED_TOOLS[`/${directSlug}`] || []).map((r) => r.path)
+      };
+    }
+    return null;
+  }, [activeSlug, directSlug]);
 
   const seoData = useMemo(() => {
     if (activeToolData) {

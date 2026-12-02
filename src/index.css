@@ -552,3 +552,36 @@ body.dark ::selection,
   text-shadow: none !important;
 }
 
+/* =================================
+   CONNECTED PLATFORMS MARQUEE
+================================= */
+@keyframes stiknexMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.stiknex-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: stiknexMarquee 42s linear infinite;
+  will-change: transform;
+}
+
+.stiknex-marquee-wrap:hover .stiknex-marquee-track,
+.stiknex-marquee-wrap:focus-within .stiknex-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stiknex-marquee-track {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: 100%;
+    justify-content: center;
+  }
+}
+

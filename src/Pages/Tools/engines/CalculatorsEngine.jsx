@@ -9,7 +9,8 @@ import TimeCalculator from "../TimeCalculator/TimeCalculator";
 import DateTimeCalculator from "../Datetimecalculator/Datetimecalculator";
 import UnitConverter from "../UnitConverter/UnitConverter";
 import TemperatureConverter from "../UnitConverter/TemperatureConverter";
-import { LENGTH_UNITS, WEIGHT_UNITS } from "../UnitConverter/unitData";
+import CurrencyConverter from "../CurrencyConverter/CurrencyConverter";
+import { LENGTH_UNITS, WEIGHT_UNITS, POWER_UNITS } from "../UnitConverter/unitData";
 
 export default function CalculatorsEngine({ toolId, slug, tool, seoData }) {
   const [copied, setCopied] = useState(false);
@@ -50,6 +51,14 @@ export default function CalculatorsEngine({ toolId, slug, tool, seoData }) {
 
   if (slug === "unit-converter" || toolId === "unit-converter") {
     return <UnitConverter units={LENGTH_UNITS} defaultUnit="m" tool={tool} seoData={seoData} title="Universal Unit Converter" />;
+  }
+
+  if (slug === "power-converter" || toolId === "power-converter") {
+    return <UnitConverter units={POWER_UNITS} defaultUnit="w" tool={tool} seoData={seoData} title="Power Converter" />;
+  }
+
+  if (slug === "currency-converter" || toolId === "currency-converter") {
+    return <CurrencyConverter tool={tool} seoData={seoData} />;
   }
 
   // 5. PERCENTAGE CALCULATOR (Big Tool)
