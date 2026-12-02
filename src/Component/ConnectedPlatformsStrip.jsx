@@ -1,84 +1,153 @@
 import React from "react";
 
 const CONNECTED_PLATFORMS = [
-  { name: "GitHub", url: "https://github.com/vishalmall8419", label: "Open Source Profile" },
-  { name: "Crunchbase", url: "https://www.crunchbase.com/organization/stiknex", label: "Company Profile" },
-  { name: "Indie Hackers", url: "https://www.indiehackers.com/stiknex", label: "Maker Product" },
-  { name: "Peerlist", url: "https://peerlist.io/stiknex", label: "Verified Profile" },
-  { name: "Hashnode", url: "https://hashnode.com/@stiknex", label: "Tech Blog" },
-  { name: "GitHub Pages", url: "https://vishalmall8419.github.io/stiknex-showcase/", label: "Showcase" },
-  { name: "Carrd", url: "https://stiknex.carrd.co", label: "Microsite" },
-  { name: "Blogger", url: "https://thevishal12.blogspot.com/2026/12/stiknex-instant-browser-workspace-for.html", label: "Article" },
-  { name: "WordPress", url: "https://stiknex5.wordpress.com/2026/12/02/meet-stiknex-free-browser-sticky-notes-whiteboard-and-everyday-tools/", label: "Post" },
-  { name: "Linktree", url: "https://linktr.ee/stiknex", label: "Links Hub" },
-  { name: "own.page", url: "https://own.page/stiknex", label: "Bio Card" },
-  { name: "Kasbu", url: "https://kasbu.bio/stiknex", label: "Creator Page" },
-  { name: "Tumblr", url: "https://www.tumblr.com/mrvishalmall/834850843664777216/stiknex-free-online-sticky-notes-notepad-200", label: "Showcase" },
-  { name: "Flipboard", url: "https://flipboard.com/@mrvishalmall/productivity-browser-tools-4bghhqvoy", label: "Magazine" },
-  { name: "Pinterest", url: "https://in.pinterest.com/pin/906560600047584463/", label: "Visual Pin" },
-  { name: "Pearltrees", url: "https://www.pearltrees.com/stiknexapp", label: "Collection" },
+  {
+    name: "GitHub",
+    domain: "github.com",
+    url: "https://github.com/vishalmall8419",
+    label: "Open Source on",
+    badgeStyle: { backgroundColor: "#0d1117", borderColor: "#30363d", color: "#f0f6fc" },
+    subColor: "#8b949e",
+  },
+  {
+    name: "Crunchbase",
+    domain: "crunchbase.com",
+    url: "https://www.crunchbase.com/organization/stiknex",
+    label: "Verified on",
+    badgeStyle: { backgroundColor: "#022b49", borderColor: "#146aff", color: "#ffffff" },
+    subColor: "#93c5fd",
+  },
+  {
+    name: "Indie Hackers",
+    domain: "indiehackers.com",
+    url: "https://www.indiehackers.com/stiknex",
+    label: "Featured on",
+    badgeStyle: { backgroundColor: "#0e2439", borderColor: "#3b82f6", color: "#ffffff" },
+    subColor: "#93c5fd",
+  },
+  {
+    name: "Peerlist",
+    domain: "peerlist.io",
+    url: "https://peerlist.io/stiknex",
+    label: "Listed on",
+    badgeStyle: { backgroundColor: "#08291b", borderColor: "#00aa45", color: "#ffffff" },
+    subColor: "#86efac",
+  },
+  {
+    name: "Hashnode",
+    domain: "hashnode.com",
+    url: "https://hashnode.com/@stiknex",
+    label: "Published on",
+    badgeStyle: { backgroundColor: "#0f172a", borderColor: "#2962ff", color: "#ffffff" },
+    subColor: "#93c5fd",
+  },
+  {
+    name: "GitHub Pages",
+    domain: "pages.github.com",
+    url: "https://vishalmall8419.github.io/stiknex-showcase/",
+    label: "Hosted on",
+    badgeStyle: { backgroundColor: "#111827", borderColor: "#38bdf8", color: "#f8fafc" },
+    subColor: "#7dd3fc",
+  },
+  {
+    name: "Carrd",
+    domain: "carrd.co",
+    url: "https://stiknex.carrd.co",
+    label: "Showcase on",
+    badgeStyle: { backgroundColor: "#1e1b2e", borderColor: "#a78bfa", color: "#ffffff" },
+    subColor: "#ddd6fe",
+  },
+  {
+    name: "Blogger",
+    domain: "blogger.com",
+    url: "https://thevishal12.blogspot.com/2026/12/stiknex-instant-browser-workspace-for.html",
+    label: "Featured on",
+    badgeStyle: { backgroundColor: "#2c1408", borderColor: "#ff5722", color: "#ffffff" },
+    subColor: "#fdba74",
+  },
+  {
+    name: "WordPress",
+    domain: "wordpress.com",
+    url: "https://stiknex5.wordpress.com/2026/12/02/meet-stiknex-free-browser-sticky-notes-whiteboard-and-everyday-tools/",
+    label: "Published on",
+    badgeStyle: { backgroundColor: "#0c2233", borderColor: "#21759b", color: "#ffffff" },
+    subColor: "#7dd3fc",
+  },
+  {
+    name: "Linktree",
+    domain: "linktr.ee",
+    url: "https://linktr.ee/stiknex",
+    label: "Connected on",
+    badgeStyle: { backgroundColor: "#0a2914", borderColor: "#43e660", color: "#ffffff" },
+    subColor: "#86efac",
+  },
+  {
+    name: "own.page",
+    domain: "own.page",
+    url: "https://own.page/stiknex",
+    label: "Listed on",
+    badgeStyle: { backgroundColor: "#1e1b4b", borderColor: "#6366f1", color: "#ffffff" },
+    subColor: "#c7d2fe",
+  },
+  {
+    name: "Kasbu",
+    domain: "kasbu.bio",
+    url: "https://kasbu.bio/stiknex",
+    label: "Profile on",
+    badgeStyle: { backgroundColor: "#2a1226", borderColor: "#ec4899", color: "#ffffff" },
+    subColor: "#f9a8d4",
+  },
+  {
+    name: "Tumblr",
+    domain: "tumblr.com",
+    url: "https://www.tumblr.com/mrvishalmall/834850843664777216/stiknex-free-online-sticky-notes-notepad-200",
+    label: "Shared on",
+    badgeStyle: { backgroundColor: "#0b1c2e", borderColor: "#60a5fa", color: "#ffffff" },
+    subColor: "#bfdbfe",
+  },
+  {
+    name: "Flipboard",
+    domain: "flipboard.com",
+    url: "https://flipboard.com/@mrvishalmall/productivity-browser-tools-4bghhqvoy",
+    label: "Curated on",
+    badgeStyle: { backgroundColor: "#2c0b0e", borderColor: "#e12828", color: "#ffffff" },
+    subColor: "#fca5a5",
+  },
+  {
+    name: "Pinterest",
+    domain: "pinterest.com",
+    url: "https://in.pinterest.com/pin/906560600047584463/",
+    label: "Pinned on",
+    badgeStyle: { backgroundColor: "#2e0910", borderColor: "#e60023", color: "#ffffff" },
+    subColor: "#fda4af",
+  },
+  {
+    name: "Pearltrees",
+    domain: "pearltrees.com",
+    url: "https://www.pearltrees.com/stiknexapp",
+    label: "Collected on",
+    badgeStyle: { backgroundColor: "#0e2638", borderColor: "#38bdf8", color: "#ffffff" },
+    subColor: "#bae6fd",
+  },
 ];
 
 /**
- * Infinite-scrolling "Verified & Connected Across" strip placed above the footer.
- * Reinforces brand entity corroboration (sameAs / rel="me") for SEO, AIO, and GEO.
+ * Infinite-scrolling "Featured On" badge marquee placed above the footer.
+ * Includes StartupBase & LaunchBuff launch badges plus all verified live profiles.
  */
 const ConnectedPlatformsStrip = ({ darkMode = false }) => {
-  const pillBase = darkMode
-    ? "bg-slate-900/80 border-slate-800 text-slate-200 hover:border-teal-500/60 hover:text-teal-300"
-    : "bg-white border-[#EADFD5] text-[#0F3944] hover:border-[#134E5E]/50 hover:text-[#134E5E]";
-
-  const subText = darkMode ? "text-slate-400" : "text-slate-500";
-
   const renderTrack = (isClone = false) => (
     <ul
-      className="flex items-center gap-3 pr-3 list-none m-0 p-0"
+      className="flex items-center gap-4 pr-4 list-none m-0 p-0"
       aria-hidden={isClone ? "true" : undefined}
     >
-      {CONNECTED_PLATFORMS.map((item) => (
-        <li key={`${isClone ? "clone-" : ""}${item.name}`} className="shrink-0">
-          <a
-            href={item.url}
-            target="_blank"
-            rel="me noopener noreferrer"
-            tabIndex={isClone ? -1 : undefined}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border text-xs font-semibold transition-colors shadow-xs ${pillBase}`}
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
-            <span>{item.name}</span>
-            <span className={`text-[11px] font-normal ${subText}`}>· {item.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-
-  return (
-    <section
-      aria-label="Connected and Featured Platforms"
-      className={`border-t py-8 transition-colors overflow-hidden ${
-        darkMode ? "bg-slate-950/90 border-slate-800/80" : "bg-[#FAF6F1]/70 border-[#EADFD5]"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 mb-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="text-center sm:text-left">
-          <p
-            className={`text-[11px] font-extrabold uppercase tracking-widest ${
-              darkMode ? "text-teal-400" : "text-[#134E5E]"
-            }`}
-          >
-            Verified &amp; Connected Across the Web
-          </p>
-          <p className={`text-xs mt-0.5 ${subText}`}>
-            Official Stiknex profiles, developer showcases, and community listings
-          </p>
-        </div>
-
+      <li className="shrink-0">
         <a
           href="https://startupbase.io/products/stiknex?utm_source=startupbase&utm_medium=badge&utm_campaign=launch-badge-light"
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 hover:opacity-90 transition-opacity"
+          tabIndex={isClone ? -1 : undefined}
+          className="inline-block hover:opacity-90 transition-opacity"
         >
           <img
             src="https://statics.startupbase.io/site/badges/launched-on-sb.svg"
@@ -89,6 +158,83 @@ const ConnectedPlatformsStrip = ({ darkMode = false }) => {
             style={{ height: "55px", width: "auto" }}
           />
         </a>
+      </li>
+
+      <li className="shrink-0">
+        <a
+          href="https://launchbuff.com/products/stiknex-nwzlsk"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Featured on LaunchBuff"
+          tabIndex={isClone ? -1 : undefined}
+          className="inline-block hover:opacity-90 transition-opacity"
+        >
+          <img
+            src="https://launchbuff.com/badge-featured-dark.svg"
+            alt="Featured on LaunchBuff"
+            width="256"
+            height="80"
+            loading="lazy"
+            decoding="async"
+            style={{ height: "55px", width: "auto" }}
+          />
+        </a>
+      </li>
+
+      {CONNECTED_PLATFORMS.map((item) => (
+        <li key={`${isClone ? "clone-" : ""}${item.name}`} className="shrink-0">
+          <a
+            href={item.url}
+            target="_blank"
+            rel="me noopener noreferrer"
+            tabIndex={isClone ? -1 : undefined}
+            title={`${item.label} ${item.name}`}
+            style={item.badgeStyle}
+            className="inline-flex items-center gap-3 px-4 h-[55px] rounded-xl border transition-transform shadow-sm hover:-translate-y-0.5"
+          >
+            <span className="w-8 h-8 rounded-lg bg-white/95 flex items-center justify-center shrink-0 overflow-hidden shadow-xs">
+              <img
+                src={`https://www.google.com/s2/favicons?domain=${item.domain}&sz=64`}
+                alt=""
+                width="20"
+                height="20"
+                loading="lazy"
+                decoding="async"
+                className="w-5 h-5 object-contain"
+              />
+            </span>
+            <span className="flex flex-col leading-tight text-left">
+              <span
+                className="text-[10px] font-bold uppercase tracking-wider"
+                style={{ color: item.subColor }}
+              >
+                {item.label}
+              </span>
+              <span className="text-sm font-extrabold tracking-tight">
+                {item.name}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <section
+      aria-label="Featured On"
+      className={`border-t py-8 transition-colors overflow-hidden ${
+        darkMode ? "bg-slate-950/90 border-slate-800/80" : "bg-[#FAF6F1]/70 border-[#EADFD5]"
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-6 mb-5 text-center">
+        <h2
+          className={`text-xs font-extrabold uppercase tracking-widest ${
+            darkMode ? "text-teal-400" : "text-[#134E5E]"
+          }`}
+        >
+          Featured On
+        </h2>
       </div>
 
       <div className="stiknex-marquee-wrap relative w-full overflow-hidden">
