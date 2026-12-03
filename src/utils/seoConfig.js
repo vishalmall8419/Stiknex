@@ -1582,6 +1582,67 @@ for (const p of TYPING_DUPLICATE_PATHS) {
   if (seoConfig[p]) seoConfig[p].canonical = `${SITE_URL}/stiknex-typing`;
 }
 
+const TOOL_SEO_OVERRIDES = {
+  "/merge-pdf": {
+    title: "Merge PDF Online – Combine PDFs Free | Stiknex",
+    description: "Combine multiple PDF files into one document. Free, no sign-up, and it runs right in your browser."
+  },
+  "/split-pdf": {
+    title: "Split PDF – Extract Pages Online Free | Stiknex",
+    description: "Extract specific pages or page ranges from a PDF into a new file. Free, no sign-up, works in your browser."
+  },
+  "/image-compressor": {
+    title: "Image Compressor – Reduce JPG & PNG Size | Stiknex",
+    description: "Compress JPG and PNG images online and cut file size without a visible quality loss. Free, no sign-up."
+  },
+  "/gst-calculator": {
+    title: "GST Calculator – Add or Remove GST Online | Stiknex",
+    description: "Calculate GST inclusive and exclusive prices and totals instantly. Free and no sign-up."
+  },
+  "/compound-interest-calculator": {
+    title: "Compound Interest Calculator – Growth Over Time | Stiknex",
+    description: "See how savings or investments grow with compound interest over time. Free online calculator, no sign-up."
+  },
+  "/discount-calculator": {
+    title: "Discount Calculator – Sale Price & Savings | Stiknex",
+    description: "Work out the sale price and how much you save after a percentage discount. Free and instant."
+  },
+  "/base64-encoder-decoder": {
+    title: "Base64 Encoder & Decoder – Text to Base64 | Stiknex",
+    description: "Encode text to Base64 or decode Base64 back to text in your browser. Free, fast and private."
+  },
+  "/regex-tester": {
+    title: "Regex Tester – Test Regular Expressions Live | Stiknex",
+    description: "Test and debug regular expressions with live match highlighting. Free online regex tester for developers."
+  },
+  "/markdown-editor": {
+    title: "Markdown Editor – Live Preview Online | Stiknex",
+    description: "Write Markdown and see the formatted result instantly. Free online editor, no sign-up."
+  },
+  "/text-diff-checker": {
+    title: "Text Diff Checker – Compare Two Texts | Stiknex",
+    description: "Paste two versions of a text and see the differences highlighted. Free online diff tool."
+  },
+  "/lorem-ipsum-generator": {
+    title: "Lorem Ipsum Generator – Paragraphs & Words | Stiknex",
+    description: "Generate placeholder lorem ipsum text by paragraphs, sentences or words. Free and instant."
+  },
+  "/jpg-to-png": {
+    title: "JPG to PNG Converter – Free Online | Stiknex",
+    description: "Convert JPG images to PNG online in your browser. Free, fast, no sign-up."
+  },
+  "/extract-pdf-text": {
+    title: "Extract Text from PDF – Free Online | Stiknex",
+    description: "Pull the text out of a PDF file and copy it. Free online tool, no sign-up."
+  }
+};
+for (const [p, vals] of Object.entries(TOOL_SEO_OVERRIDES)) {
+  if (seoConfig[p]) {
+    seoConfig[p].title = vals.title;
+    seoConfig[p].description = vals.description;
+  }
+}
+
 // Aliases for legacy and sub-path links
 export const seoAliases = {
   "/stopwatch": "/stopwatch-with-laps",
