@@ -29,6 +29,7 @@ import { useAppContext } from "../../context/AppContext";
 import ExtensionModal from "../../Component/ExtensionModal";
 import AdBanner from "../../Component/Ad/AdBanner";
 import ConnectedPlatformsStrip from "../../Component/ConnectedPlatformsStrip";
+import { seoConfig } from "../../utils/seoConfig";
 
 const HomeBlogSection = lazy(() => import("./HomeBlogSection"));
 
@@ -202,10 +203,11 @@ export default function LandingPage() {
       
       {/* Dynamic SEO Meta Tags */}
       <PageSEO
-        title="Stiknex – Free Online Sticky Notes, Notepad & 200+ Tools"
-        description="Free online sticky notes, rich-text notebook, Excalidraw whiteboard, calculators, converters and more. No sign-up required."
+        title={seoConfig["/"].title}
+        description={seoConfig["/"].description}
         path="/"
         type="website"
+        keywords={seoConfig["/"].keywords}
       />
 
       {/* ========================================================

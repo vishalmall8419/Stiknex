@@ -211,6 +211,13 @@ export default async function handler(req, res) {
             html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:description" content="${safeDesc}" />`);
             html = html.replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:image" content="${safeImage}" />`);
 
+            if (blog.noIndex) {
+                html = html.replace(/<meta\s+name="robots"[\s\S]*?>/i, `<meta name="robots" content="noindex, follow" />`);
+                if (!html.includes('content="noindex, follow"')) {
+                    html = html.replace('</head>', `<meta name="robots" content="noindex, follow" />\n</head>`);
+                }
+            }
+
             if (html.includes('<link rel="canonical"')) {
                 html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => `<link rel="canonical" href="${blogUrl}" />`);
             } else {
@@ -323,6 +330,13 @@ export default async function handler(req, res) {
             html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:url" content="${safeBlogUrl}" />`);
             html = html.replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:title" content="${safeBlogTitle}" />`);
             html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:description" content="${safeBlogDesc}" />`);
+
+            if (blog.noIndex) {
+                html = html.replace(/<meta\s+name="robots"[\s\S]*?>/i, `<meta name="robots" content="noindex, follow" />`);
+                if (!html.includes('content="noindex, follow"')) {
+                    html = html.replace('</head>', `<meta name="robots" content="noindex, follow" />\n</head>`);
+                }
+            }
 
             if (html.includes('<link rel="canonical"')) {
                 html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => `<link rel="canonical" href="${safeBlogUrl}" />`);
@@ -712,6 +726,21 @@ export default async function handler(req, res) {
 
     } catch (error) {
         console.error('Error in render-page:', error);
-        res.redirect(302, '/');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        return res.status(500).send(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>500 Server Error | Stiknex</title>
+  </head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 48px 16px; text-align: center; color: #0f172a;">
+    <h1 style="font-size: 28px; font-weight: 800;">500 — Temporary Server Error</h1>
+    <p style="color: #64748b; margin: 12px 0 24px;">Something went wrong while rendering this page. Please try again shortly.</p>
+    <a href="${primaryDomain}/" style="display: inline-block; padding: 10px 20px; background: #0f172a; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">Return to Stiknex</a>
+  </body>
+</html>`);
     }
 }

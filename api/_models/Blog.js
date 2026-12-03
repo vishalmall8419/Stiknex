@@ -39,6 +39,7 @@ const BlogSchema = new mongoose.Schema({
     },
   ],
   published: { type: Boolean, default: false },
+  noIndex: { type: Boolean, default: false },
   publishedAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now },
 });

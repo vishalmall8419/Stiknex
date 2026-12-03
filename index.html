@@ -40,22 +40,57 @@
 
     <!-- =========================================================
          GOOGLE TAG MANAGER & ANALYTICS (GTM-KZJ54QBW & GTM-MQ7WP9JV)
+         Skipped on admin/dashboard routes and 404/noindex pages
     ========================================================== -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-KZJ54QBW"></script>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MQ7WP9JV"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { dataLayer.push(arguments); }
-      gtag("js", new Date());
-      gtag("config", "G-NQDW0GE2E3");
+      (function () {
+        function isExcludedAnalyticsRoute() {
+          var p = (window.location.pathname || '/').toLowerCase();
+          if (
+            p === '/dashboard' ||
+            p.indexOf('/dashboard/') === 0 ||
+            p.indexOf('/stiknex-secure-login-portal') === 0 ||
+            p.indexOf('/setup-2fa-admin') === 0 ||
+            p === '/login' ||
+            p === '/404'
+          ) {
+            return true;
+          }
+          var robots = document.querySelector('meta[name="robots"]');
+          if (robots && /noindex/i.test(robots.getAttribute('content') || '')) {
+            return true;
+          }
+          return false;
+        }
 
-      window.addEventListener('load', function() {
-        // Defer GA4 script
-        var gtagScript = document.createElement('script');
-        gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-NQDW0GE2E3";
-        gtagScript.async = true;
-        document.head.appendChild(gtagScript);
-      });
+        if (isExcludedAnalyticsRoute()) return;
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        window.gtag = gtag;
+
+        window.addEventListener('load', function () {
+          if (isExcludedAnalyticsRoute()) return;
+
+          gtag("js", new Date());
+          gtag("config", "G-NQDW0GE2E3");
+
+          var gtm1 = document.createElement('script');
+          gtm1.src = "https://www.googletagmanager.com/gtm.js?id=GTM-KZJ54QBW";
+          gtm1.async = true;
+          document.head.appendChild(gtm1);
+
+          var gtm2 = document.createElement('script');
+          gtm2.src = "https://www.googletagmanager.com/gtm.js?id=GTM-MQ7WP9JV";
+          gtm2.async = true;
+          document.head.appendChild(gtm2);
+
+          var gtagScript = document.createElement('script');
+          gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-NQDW0GE2E3";
+          gtagScript.async = true;
+          document.head.appendChild(gtagScript);
+        });
+      })();
     </script>
 
     <!-- =========================================================
@@ -377,7 +412,7 @@
             "@id": "https://stiknex.site/#application",
             "name": "Stiknex",
             "url": "https://stiknex.site/",
-            "description": "A free online dual-engine productivity studio with sticky notes, in-browser code editor with live execution, distraction-free paper notebook, and 206+ client-side web tools with real-time sync.",
+            "description": "A free online dual-engine productivity studio with sticky notes, in-browser code editor with live execution, distraction-free paper notebook, and 192 client-side web tools with real-time sync.",
             "applicationCategory": "ProductivityApplication",
             "applicationSubCategory": "Notes and Productivity Tools",
             "operatingSystem": "Windows, macOS, Linux, Android, iOS",

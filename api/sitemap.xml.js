@@ -26,7 +26,7 @@ export default async function handler(req, res) {
         let blogs = [];
         try {
             await connectToDatabase();
-            blogs = await Blog.find({ published: true, validationStatus: { $ne: 'failed' } })
+            blogs = await Blog.find({ published: true, validationStatus: { $ne: 'failed' }, noIndex: { $ne: true } })
                 .select('slug publishedAt updatedAt')
                 .sort({ publishedAt: -1 })
                 .lean();

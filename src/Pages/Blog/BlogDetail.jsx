@@ -126,7 +126,7 @@ const BlogDetail = () => {
 
   return (
     <div className="relative min-h-screen text-slate-900 dark:text-slate-100 selection:bg-indigo-500/30 font-sans pb-16 w-full max-w-full overflow-x-clip">
-      <PageSEO title={post.metaTitle || post.title} description={post.metaDescription || post.briefDescription} image={post.image || undefined} path={`/blog/${id}`} type="article" datePublished={post.publishedAt} />
+      <PageSEO title={post.metaTitle || post.title} description={post.metaDescription || post.briefDescription} image={post.image || undefined} path={`/blog/${id}`} type="article" datePublished={post.publishedAt} noIndex={post.noIndex ? "noindex, follow" : false} />
       <StudioBackground />
 
       {/* Desktop Navigation Pill */}

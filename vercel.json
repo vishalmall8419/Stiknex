@@ -16,8 +16,43 @@
       "permanent": true
     },
     {
+      "source": "/stickynotes",
+      "destination": "https://stiknex.site/sticky-notes",
+      "permanent": true
+    },
+    {
       "source": "/notebook",
       "destination": "https://stiknex.site/online-notebook",
+      "permanent": true
+    },
+    {
+      "source": "/notepad",
+      "destination": "https://stiknex.site/online-notebook",
+      "permanent": true
+    },
+    {
+      "source": "/about-us",
+      "destination": "https://stiknex.site/about",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "https://stiknex.site/contact",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "https://stiknex.site/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "https://stiknex.site/terms-of-service",
+      "permanent": true
+    },
+    {
+      "source": "/termandservice",
+      "destination": "https://stiknex.site/terms-of-service",
       "permanent": true
     },
     {
