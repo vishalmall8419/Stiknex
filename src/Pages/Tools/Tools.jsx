@@ -476,6 +476,7 @@ const Tools = ({ directSlug = null }) => {
         title={seoData.title || (activeToolData ? `${activeToolData.title} | Free Online Utility – Stiknex` : "Free Online Tools Directory (200+ Utilities) – Stiknex")}
         description={seoData.description || (activeToolData ? activeToolData.tagline : "Explore 200+ free online utility tools across 20 categories. Calculators, converters, developer tools, formatters, and typing master.")}
         path={seoData.path || (activeToolData ? `/${activeToolData.slug}` : "/tools")}
+        canonicalPath={seoData.canonical ? seoData.canonical.replace("https://stiknex.site", "") : undefined}
         type="webapp"
         keywords={seoData.keywords || (activeToolData ? activeToolData.keywords : ["online tools", "free utilities"])}
         faqs={seoData.faqs || null}

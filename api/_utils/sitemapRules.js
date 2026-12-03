@@ -1,4 +1,10 @@
 // Shared sitemap rules — single source of truth for both api/sitemap.xml.js and scripts/generate-sitemap.js
+//
+// HOW TO ADD A URL TO WHITELIST_PATHS:
+// 1. Ensure the route exists in src/App.jsx and isKnownRoute() returns true (returns HTTP 200).
+// 2. Add a unique entry in api/_utils/seoConfig.js and src/utils/seoConfig.js with self-referencing canonical.
+// 3. Ensure the route is NOT noindex and NOT in EXCLUDED_PATHS, then add it to WHITELIST_PATHS below.
+// 4. Run `npm run validate:seo` and `npm run build` to regenerate public/sitemap.xml.
 
 export const SITE_URL = 'https://stiknex.site';
 
@@ -46,8 +52,8 @@ export const WHITELIST_PATHS = [
   '/buy-me-a-coffee',
   '/name-generator',
   '/privacy-policy',
-  '/terms-of-service',
-  '/contact'
+  '/terms-of-service'
+  // re-add after /contact route is fixed: '/contact'
 ];
 
 // re-add in batches of ~20 after the first set is indexed

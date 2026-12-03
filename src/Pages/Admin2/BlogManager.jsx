@@ -407,7 +407,7 @@ const BlogManager = () => {
                         <div className="flex items-center gap-3.5">
                           <img
                             src={thumb}
-                            alt=""
+                            alt={b.title || "Article thumbnail"}
                             className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
                             onError={(e) => { e.target.src = "/logo.png"; }}
                           />

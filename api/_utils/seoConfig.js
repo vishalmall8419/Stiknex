@@ -1358,6 +1358,20 @@ for (const [route, content] of Object.entries(SCOPED_SEO_CONTENT)) {
   }
 }
 
+const TYPING_DUPLICATE_PATHS = [
+  "/typing-accuracy-test",
+  "/falling-words-game",
+  "/word-rush-game",
+  "/code-typing-challenge",
+  "/keyboard-shortcut-finder",
+  "/keyboard-key-tester",
+  "/typing-error-analyzer",
+  "/daily-typing-challenge"
+];
+for (const p of TYPING_DUPLICATE_PATHS) {
+  if (seoConfig[p]) seoConfig[p].canonical = `${SITE_URL}/stiknex-typing`;
+}
+
 export const seoAliases = {
   "/stopwatch": "/stopwatch-with-laps",
   "/online-clock": "/live-clock",

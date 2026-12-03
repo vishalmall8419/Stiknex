@@ -45,4 +45,3 @@
 - [Authentic Multi-Faith Baby Name Generator & Ceremony Sanskar](https://stiknex.site/name-generator): Generate auspicious baby names across Hindu Vedic Kundali, Islamic Sunnah, Sikh Gurbani, Christian Baptism & Modern Secular traditions.
 - [Stiknex Privacy Policy](https://stiknex.site/privacy-policy): Stiknex Privacy Policy: client-side processing, local storage by default, no data sales and optional encrypted multi-device sync.
 - [Stiknex Terms of Service](https://stiknex.site/terms-of-service): Review the Stiknex Terms of Service. Understand the conditions of using our free productivity tools, notebooks, canvas whiteboards, and shortener services.
-- [Contact Stiknex Team](https://stiknex.site/contact): Get in touch with the Stiknex team for support, feature suggestions, or security vulnerability disclosures. Direct email and fast feedback response.

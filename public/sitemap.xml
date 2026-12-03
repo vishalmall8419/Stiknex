@@ -2,6 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://stiknex.site/</loc>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/sticky-notes</loc>
@@ -49,7 +50,7 @@
   </url>
   <url>
     <loc>https://stiknex.site/whiteboard</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/percentage-calculator</loc>
@@ -125,10 +126,6 @@
   <url>
     <loc>https://stiknex.site/terms-of-service</loc>
     <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://stiknex.site/contact</loc>
-    <lastmod>2026-11-03</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/blog/virat-kohli-centuries-masterclass-part-1</loc>

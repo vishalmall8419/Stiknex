@@ -269,7 +269,7 @@ function ImagesToPdfTool() {
           </style>
         </head>
         <body>
-          ${images.map((img) => `<div class="page"><img src="${img.src}" /></div>`).join("")}
+          ${images.map((img) => `<div class="page"><img src="${img.src}" alt="${img.name || 'PDF page'}" /></div>`).join("")}
           <script>
             window.onload = function() { window.print(); };
           </script>
