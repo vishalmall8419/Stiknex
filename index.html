@@ -70,25 +70,33 @@
         window.gtag = gtag;
 
         window.addEventListener('load', function () {
-          if (isExcludedAnalyticsRoute()) return;
+          function bootAnalytics() {
+            if (isExcludedAnalyticsRoute()) return;
 
-          gtag("js", new Date());
-          gtag("config", "G-NQDW0GE2E3");
+            gtag("js", new Date());
+            gtag("config", "G-NQDW0GE2E3");
 
-          var gtm1 = document.createElement('script');
-          gtm1.src = "https://www.googletagmanager.com/gtm.js?id=GTM-KZJ54QBW";
-          gtm1.async = true;
-          document.head.appendChild(gtm1);
+            var gtm1 = document.createElement('script');
+            gtm1.src = "https://www.googletagmanager.com/gtm.js?id=GTM-KZJ54QBW";
+            gtm1.async = true;
+            document.head.appendChild(gtm1);
 
-          var gtm2 = document.createElement('script');
-          gtm2.src = "https://www.googletagmanager.com/gtm.js?id=GTM-MQ7WP9JV";
-          gtm2.async = true;
-          document.head.appendChild(gtm2);
+            var gtm2 = document.createElement('script');
+            gtm2.src = "https://www.googletagmanager.com/gtm.js?id=GTM-MQ7WP9JV";
+            gtm2.async = true;
+            document.head.appendChild(gtm2);
 
-          var gtagScript = document.createElement('script');
-          gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-NQDW0GE2E3";
-          gtagScript.async = true;
-          document.head.appendChild(gtagScript);
+            var gtagScript = document.createElement('script');
+            gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-NQDW0GE2E3";
+            gtagScript.async = true;
+            document.head.appendChild(gtagScript);
+          }
+
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(bootAnalytics, { timeout: 1500 });
+          } else {
+            window.setTimeout(bootAnalytics, 1500);
+          }
         });
       })();
     </script>
@@ -99,6 +107,8 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     
     <!-- Primary UI Font: Inter (non-blocking load with display=swap) -->
     <link

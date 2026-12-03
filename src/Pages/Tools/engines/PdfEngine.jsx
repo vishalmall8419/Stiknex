@@ -1,9 +1,17 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { PDFDocument, degrees } from "pdf-lib";
-import * as pdfjsLib from "pdfjs-dist";
-import pdfjsWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfjsWorker;
+let _pdfLibPromise = null;
+const loadPdfLib = () => (_pdfLibPromise ??= import("pdf-lib"));
+
+let _pdfJsPromise = null;
+const loadPdfJs = () =>
+  (_pdfJsPromise ??= Promise.all([
+    import("pdfjs-dist"),
+    import("pdfjs-dist/build/pdf.worker.min.mjs?url")
+  ]).then(([pdfjsLib, workerMod]) => {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
+    return pdfjsLib;
+  }));
 
 function downloadBlob(bytes, filename, mime = "application/pdf") {
   const blob = new Blob([bytes], { type: mime });
@@ -346,6 +354,7 @@ function ExtractTextTool({ copyText, copied }) {
       const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
       if (isPdf) {
         const buffer = await file.arrayBuffer();
+        const pdfjsLib = await loadPdfJs();
         const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
         const pageTexts = [];
         for (let i = 1; i <= pdf.numPages; i++) {
@@ -440,6 +449,7 @@ function PdfMetadataTool() {
     setError("");
     try {
       const bytes = await file.arrayBuffer();
+      const { PDFDocument } = await loadPdfLib();
       const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
       setMeta({
         name: file.name,
@@ -491,6 +501,7 @@ function DocumentPageCounterTool() {
   const handleFiles = async (e) => {
     const newFiles = Array.from(e.target.files || []);
     setError("");
+    const { PDFDocument } = await loadPdfLib();
     const items = [];
     for (const f of newFiles) {
       try {
@@ -558,6 +569,7 @@ function RotatePdfTool() {
     setError("");
     try {
       const bytes = await file.arrayBuffer();
+      const { PDFDocument } = await loadPdfLib();
       const doc = await PDFDocument.load(bytes, { ignoreEncryption: true });
       setPdfFile({ name: file.name, bytes });
       setPageCount(doc.getPageCount());
@@ -571,6 +583,7 @@ function RotatePdfTool() {
     setBusy(true);
     setError("");
     try {
+      const { PDFDocument, degrees } = await loadPdfLib();
       const doc = await PDFDocument.load(pdfFile.bytes, { ignoreEncryption: true });
       for (const page of doc.getPages()) {
         const current = page.getRotation().angle || 0;
@@ -655,6 +668,7 @@ function UniversalPdfWorkspace({ slug }) {
     setError("");
     setStatusMsg("");
     setRenderedImages([]);
+    const { PDFDocument } = await loadPdfLib();
     const loaded = [];
     for (const f of selected) {
       try {
@@ -698,6 +712,7 @@ function UniversalPdfWorkspace({ slug }) {
     setStatusMsg("");
     try {
       if (isMerge) {
+        const { PDFDocument } = await loadPdfLib();
         const merged = await PDFDocument.create();
         for (const item of files) {
           const src = await PDFDocument.load(item.bytes, { ignoreEncryption: true });
@@ -708,6 +723,7 @@ function UniversalPdfWorkspace({ slug }) {
         downloadBlob(out, "merged-stiknex.pdf");
         setStatusMsg(`Merged ${files.length} PDFs (${merged.getPageCount()} pages total) and started download.`);
       } else if (isSplit || isReorder) {
+        const { PDFDocument } = await loadPdfLib();
         const srcItem = files[0];
         const src = await PDFDocument.load(srcItem.bytes, { ignoreEncryption: true });
         const indices = parsePageRanges(pageRange, src.getPageCount());
@@ -723,6 +739,7 @@ function UniversalPdfWorkspace({ slug }) {
         downloadBlob(out, `${isReorder ? "reordered" : "split"}-${srcItem.name}`);
         setStatusMsg(`Created PDF with ${indices.length} page(s) and started download.`);
       } else if (isToImages) {
+        const pdfjsLib = await loadPdfJs();
         const srcItem = files[0];
         const pdf = await pdfjsLib.getDocument({ data: srcItem.bytes.slice(0) }).promise;
         const imgs = [];

@@ -484,7 +484,19 @@ export default async function handler(req, res) {
 
         if (cleanPath === '/') {
             // Base index.html @graph already provides WebSite, Organization, Person, WebApplication, and WebPage
-        } else if (cleanPath === '/about') {
+        } else {
+            // Remove global #application WebApplication node on non-home pages so page-level schema is the single WebApplication
+            html = html.replace(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i, (full, rawJson) => {
+                try {
+                    const parsed = JSON.parse(rawJson);
+                    if (Array.isArray(parsed['@graph'])) {
+                        parsed['@graph'] = parsed['@graph'].filter(node => node['@id'] !== `${primaryDomain}/#application`);
+                        return `<script type="application/ld+json">${JSON.stringify(parsed)}</script>`;
+                    }
+                } catch (_) {}
+                return full;
+            });
+            if (cleanPath === '/about') {
             pageSchemas.push({
                 "@context": "https://schema.org",
                 "@type": "AboutPage",
@@ -510,6 +522,7 @@ export default async function handler(req, res) {
                     "priceCurrency": "USD"
                 }
             });
+            }
         }
 
         if (seo.faqs && seo.faqs.length > 0) {

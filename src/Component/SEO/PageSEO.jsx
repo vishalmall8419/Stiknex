@@ -133,6 +133,19 @@ const PageSEO = ({ title, description, path = "/", canonicalPath, image, noIndex
     }
     setJsonLd("page-main-schema", mainSchema);
 
+    // Avoid duplicate WebApplication nodes when page-level WebApplication is active
+    if (mainSchema?.["@type"] === "WebApplication") {
+      document.querySelectorAll('script[type="application/ld+json"]:not([id])').forEach((s) => {
+        try {
+          const parsed = JSON.parse(s.textContent);
+          if (Array.isArray(parsed["@graph"]) && parsed["@graph"].some((n) => n["@id"] === `${SITE_URL}/#application`)) {
+            parsed["@graph"] = parsed["@graph"].filter((n) => n["@id"] !== `${SITE_URL}/#application`);
+            s.textContent = JSON.stringify(parsed);
+          }
+        } catch (_) {}
+      });
+    }
+
     // 3. FAQ Schema
     if (faqs && faqs.length > 0) {
       setJsonLd("page-faq-schema", {
