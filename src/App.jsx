@@ -104,7 +104,7 @@ const App = () => {
 
   // Check if current route is an admin or login route
   const isAdminRoute = 
-    location.pathname.startsWith('/dashboard') || 
+    location.pathname.startsWith('/dashboard/admin') || 
     location.pathname.startsWith('/stiknex-secure-login-portal') ||
     location.pathname.startsWith('/setup-2fa-admin');
   const isCircleRoute = location.pathname === '/circle';
@@ -172,7 +172,7 @@ const App = () => {
         <Routes>
           <Route path="/setup-2fa-admin" element={<Setup2FA />} />
           <Route path="/stiknex-secure-login-portal" element={<AdminLogin />} />
-          <Route path="/dashboard/*" element={<AdminLayout />} />
+          <Route path="/dashboard/admin/*" element={<AdminLayout />} />
           {/* Landing Page */}
           <Route
             path="/"

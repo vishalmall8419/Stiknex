@@ -27,7 +27,7 @@ const AdminLogin = () => {
         localStorage.setItem("stkx_admin_token", data.token); // Secure JWT
         localStorage.setItem("Role", "admin"); // Persist admin role
         sessionStorage.setItem("Role", "admin"); // For session checks
-        navigate("/dashboard");
+        navigate("/dashboard/admin");
       } else {
         setError(data.message || "Invalid authentication code.");
       }

@@ -123,7 +123,7 @@ const Navbar = ({ isSidebarOpen, onToggleSidebar }) => {
 
         {/* Right Section */}
         <div className="flex shrink-0 items-center gap-3">
-          <NavLink to="/dashboard/reviews" aria-label="Reviews" title="Review Manager" className="p-1.5 rounded-lg hover:bg-white/40 transition">
+          <NavLink to="/dashboard/admin/reviews" aria-label="Reviews" title="Review Manager" className="p-1.5 rounded-lg hover:bg-white/40 transition">
             <Package size={22} />
           </NavLink>
 
@@ -156,7 +156,7 @@ const Navbar = ({ isSidebarOpen, onToggleSidebar }) => {
                     </span>
                   </div>
                   <NavLink
-                    to="/dashboard/messages"
+                    to="/dashboard/admin/messages"
                     onClick={() => setIsNotificationOpen(false)}
                     className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                   >
@@ -173,7 +173,7 @@ const Navbar = ({ isSidebarOpen, onToggleSidebar }) => {
                     notifications.slice(0, 5).map((item) => (
                       <NavLink
                         key={item._id}
-                        to="/dashboard/messages"
+                        to="/dashboard/admin/messages"
                         onClick={() => setIsNotificationOpen(false)}
                         className="block p-2.5 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition border border-transparent hover:border-slate-100 dark:hover:border-slate-800 text-left"
                       >
@@ -203,7 +203,7 @@ const Navbar = ({ isSidebarOpen, onToggleSidebar }) => {
 
                 <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-center">
                   <NavLink
-                    to="/dashboard/messages"
+                    to="/dashboard/admin/messages"
                     onClick={() => setIsNotificationOpen(false)}
                     className="inline-flex items-center justify-center w-full py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
                   >

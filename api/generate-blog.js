@@ -3,6 +3,12 @@ import Trend from './_models/Trend.js';
 import Blog from './_models/Blog.js';
 import { verifyAdminToken } from './_utils/auth.js';
 import { validateBlogArticle, countArticleWords, extractTableOfContents } from './_utils/blogValidator.js';
+import {
+    shouldUseContentCalendar,
+    pickNextCalendarTopic,
+    findCalendarEntry,
+    buildCalendarPromptContext
+} from './_utils/contentCalendar.js';
 
 // Robust fetch helper with timeout, transient-only retries, exponential backoff and jitter
 const fetchJson = async (url, options = {}, retries = 2) => {
@@ -211,6 +217,143 @@ const EVERGREEN_TOPICS = [
     "QR Codes and Physical-to-Digital Workflows: Frictionless Sharing Systems"
 ];
 
+/**
+ * Selects the next blog topic:
+ * - Uses 90_day_content_calendar.csv 2 days/week (Tue & Fri UTC) or when `?source=calendar` is passed.
+ * - Falls back to Google Trends (and then EVERGREEN_TOPICS) on all other days or when calendar items are exhausted.
+ */
+async function selectNextBlogTopic(query = {}, body = {}) {
+    let keyword = (query.keyword || body.keyword || '').trim();
+    let trendScore = 85;
+    let calendarEntry = null;
+    let sourceMode = 'trend';
+
+    if (keyword) {
+        calendarEntry = findCalendarEntry('', keyword);
+        if (calendarEntry) sourceMode = 'calendar';
+        return { keyword, trendScore, calendarEntry, sourceMode };
+    }
+
+    const existingBlogs = await Blog.find({}, { slug: 1, trendKeyword: 1, title: 1, published: 1 }).lean();
+
+    if (shouldUseContentCalendar({ query, body })) {
+        const publishedBlogs = existingBlogs.filter(b => b.published);
+        const nextCalendar = pickNextCalendarTopic(publishedBlogs);
+        if (nextCalendar) {
+            return {
+                keyword: nextCalendar.target_keyword,
+                trendScore: 95,
+                calendarEntry: nextCalendar,
+                sourceMode: 'calendar'
+            };
+        }
+    }
+
+    const usedKeywords = new Set(existingBlogs.map(b => (b.trendKeyword || '').toLowerCase().trim()).filter(Boolean));
+    const usedTitles = new Set(existingBlogs.map(b => (b.title || '').toLowerCase().trim()).filter(Boolean));
+
+    const topTrend = await Trend.findOne({
+        status: { $ne: 'ignored' },
+        keyword: { $nin: Array.from(usedKeywords) }
+    }).sort({ relevanceScore: -1, trendScore: -1 });
+
+    if (topTrend) {
+        keyword = topTrend.keyword;
+        trendScore = topTrend.trendScore || 90;
+        topTrend.status = 'covered';
+        await topTrend.save();
+    } else {
+        const availableEvergreens = EVERGREEN_TOPICS.filter(
+            t => !usedTitles.has(t.toLowerCase()) && !usedKeywords.has(t.toLowerCase())
+        );
+        keyword = availableEvergreens.length > 0
+            ? availableEvergreens[Math.floor(Math.random() * availableEvergreens.length)]
+            : EVERGREEN_TOPICS[Math.floor(Math.random() * EVERGREEN_TOPICS.length)];
+        trendScore = 80;
+        sourceMode = 'evergreen';
+    }
+
+    return { keyword, trendScore, calendarEntry: null, sourceMode };
+}
+
+function buildPart1Prompt(keyword, wikiExtract, calendarEntry = null) {
+    const calCtx = buildCalendarPromptContext(calendarEntry);
+    const defaultTitle = calendarEntry?.h1 || calendarEntry?.seo_title || 'Authoritative Masterclass Title';
+    const defaultSlug = calendarEntry?.slug || 'url-friendly-slug';
+    const defaultMetaTitle = calendarEntry?.seo_title ? calendarEntry.seo_title.slice(0, 60) : 'SEO title under 60 chars';
+    const defaultKeywords = calendarEntry
+        ? [calendarEntry.target_keyword, ...calendarEntry.supportingKeywords].slice(0, 6).join(', ')
+        : 'keyword1, keyword2, keyword3, keyword4, keyword5';
+
+    return `
+You are a senior investigative author writing for "Stiknex" (a privacy-first productivity and online tools ecosystem).
+Write PART 1 of an authoritative masterclass handbook on "${keyword}".
+Reference: ${wikiExtract ? wikiExtract.slice(0, 1500) : 'Authoritative knowledge.'}
+${calCtx ? `\n${calCtx.part1Guidance}\n` : ''}
+SECTIONS TO WRITE (Target 1000 to 1200 words):
+# [${defaultTitle}]
+## 1. Executive Prologue & Contemporary Relevance
+Explore foundational definitions, the current cultural and technological landscape, why this matters today, and the core pain points addressed.${calendarEntry ? ' Begin with a crisp 45-65 word Quick Answer paragraph directly answering the primary query for AI Overviews (AIO/GEO).' : ''}
+## 2. Historical Genesis & Milestone Timeline
+Document the evolutionary timeline, pivotal discoveries, historical pioneers, and paradigm shifts.
+## 3. Theoretical Pillars & Cognitive Foundations
+Examine the underlying mechanisms, cognitive psychology models, neuroscience principles, and theoretical frameworks.
+
+RULES: Output STRICTLY as valid JSON with NO markdown backticks around the json:
+{
+  "title": "${defaultTitle.replace(/"/g, '\\"')}",
+  "slug": "${defaultSlug}",
+  "excerpt": "Detailed 150-160 character summary...",
+  "metaTitle": "${defaultMetaTitle.replace(/"/g, '\\"')}",
+  "metaDescription": "SEO description under 160 chars",
+  "category": "Productivity",
+  "keywords": "${defaultKeywords.replace(/"/g, '\\"')}",
+  "imagePrompt": "Cinematic visual representing ${keyword}, 8k photorealistic",
+  "content": "# Title\\n\\n## 1. Executive Prologue...\\n\\n## 2. Historical Genesis...\\n\\n## 3. Theoretical Pillars..."
+}
+`;
+}
+
+function buildPart2Prompt(topic, calendarEntry = null) {
+    const calCtx = buildCalendarPromptContext(calendarEntry);
+    return `
+Write PART 2 of the masterclass handbook on "${topic}".
+${calCtx ? `\n${calCtx.part2Guidance}\n` : ''}
+SECTIONS TO WRITE (Target 1000 to 1200 words):
+## 4. Operational Frameworks & Methodological Blueprints
+Deeply explain the core systems, mental models, and structured methodologies.
+## 5. Step-by-Step Practical Execution Guide
+Provide an actionable, step-by-step implementation blueprint that readers can execute immediately.
+## 6. Comparative Tradeoff Matrix
+Include a comprehensive Markdown comparison table evaluating traditional vs modern approaches, tradeoffs, and performance metrics.
+## 7. In-Depth Real-World Case Studies
+Deconstruct two concrete real-world case studies with background, challenges, interventions, and documented outcomes.
+
+RULES: Highly descriptive, multi-paragraph sections. Output directly in clean Markdown without backticks.
+`;
+}
+
+function buildPart3Prompt(topic, calendarEntry = null) {
+    const calCtx = buildCalendarPromptContext(calendarEntry);
+    return `
+Write PART 3 of the masterclass handbook on "${topic}".
+${calCtx ? `\n${calCtx.part3Guidance}\n` : ''}
+SECTIONS TO WRITE (Target 1000 to 1200 words):
+## 8. Common Traps, Subtle Misconceptions & Counter-Strategies
+Analyze nuanced pitfalls, cognitive biases, and exact mitigation tactics.
+## 9. Digital Workspace Systems & External Cognition Workflows
+Explain how to integrate visual artifacts, digital notes, and thinking systems into daily workflows.
+## 10. Frequently Asked Questions (FAQ)
+Provide 4-5 thorough, multi-paragraph answers addressing the most critical reader questions (use \`### Question?\` H3 headings for each question).
+## 11. Conclusion & Strategic Synthesis
+Deliver a powerful, actionable summary synthesizing the major takeaways.
+## 12. Authoritative Sources & Further Reading
+List 3-5 real, verified citations in format: - [Title](https://...) (using Wikipedia, research papers, or educational resources).
+
+RULES: Highly descriptive, authoritative paragraphs. Output directly in clean Markdown without backticks.
+`;
+}
+
 export default async function handler(req, res) {
     // 1. Auth check: support Vercel Cron, CRON_SECRET, and Admin Bearer token
     const authHeader = req.headers['authorization'] || '';
@@ -240,34 +383,7 @@ export default async function handler(req, res) {
 
         if (step === 1) {
             // STEP 1: Title, Slug, Metadata, Excerpt, Image & Foundations (Part 1: ~1,000 words)
-            let keyword = (query.keyword || body.keyword || '').trim();
-            let trendScore = 85;
-
-            if (!keyword) {
-                const existingBlogs = await Blog.find({}, { trendKeyword: 1, title: 1 });
-                const usedKeywords = new Set(existingBlogs.map(b => (b.trendKeyword || '').toLowerCase().trim()).filter(Boolean));
-                const usedTitles = new Set(existingBlogs.map(b => (b.title || '').toLowerCase().trim()).filter(Boolean));
-
-                const topTrend = await Trend.findOne({
-                    status: { $ne: 'ignored' },
-                    keyword: { $nin: Array.from(usedKeywords) }
-                }).sort({ relevanceScore: -1, trendScore: -1 });
-
-                if (topTrend) {
-                    keyword = topTrend.keyword;
-                    trendScore = topTrend.trendScore || 90;
-                    topTrend.status = 'covered';
-                    await topTrend.save();
-                } else {
-                    const availableEvergreens = EVERGREEN_TOPICS.filter(
-                        t => !usedTitles.has(t.toLowerCase()) && !usedKeywords.has(t.toLowerCase())
-                    );
-                    keyword = availableEvergreens.length > 0 
-                        ? availableEvergreens[Math.floor(Math.random() * availableEvergreens.length)]
-                        : EVERGREEN_TOPICS[Math.floor(Math.random() * EVERGREEN_TOPICS.length)];
-                    trendScore = 80;
-                }
-            }
+            const { keyword, trendScore, calendarEntry, sourceMode } = await selectNextBlogTopic(query, body);
 
             // Fetch Wikipedia grounding
             let wikiExtract = "";
@@ -289,43 +405,19 @@ export default async function handler(req, res) {
                 }
             } catch (_) {}
 
-            const promptPart1 = `
-You are a senior investigative author writing for "Stiknex" (a privacy-first productivity and online tools ecosystem).
-Write PART 1 of an authoritative masterclass handbook on "${keyword}".
-Reference: ${wikiExtract ? wikiExtract.slice(0, 1500) : 'Authoritative knowledge.'}
-
-SECTIONS TO WRITE (Target 1000 to 1200 words):
-# [Authoritative Masterclass Title]
-## 1. Executive Prologue & Contemporary Relevance
-Explore foundational definitions, the current cultural and technological landscape, why this matters today, and the core pain points addressed.
-## 2. Historical Genesis & Milestone Timeline
-Document the evolutionary timeline, pivotal discoveries, historical pioneers, and paradigm shifts.
-## 3. Theoretical Pillars & Cognitive Foundations
-Examine the underlying mechanisms, cognitive psychology models, neuroscience principles, and theoretical frameworks.
-
-RULES: Output STRICTLY as valid JSON with NO markdown backticks around the json:
-{
-  "title": "Authoritative Masterclass Title",
-  "slug": "url-friendly-slug",
-  "excerpt": "Detailed 150-160 character summary...",
-  "metaTitle": "SEO title under 60 chars",
-  "metaDescription": "SEO description under 160 chars",
-  "category": "Productivity",
-  "keywords": "keyword1, keyword2, keyword3, keyword4, keyword5",
-  "imagePrompt": "Cinematic visual representing ${keyword}, 8k photorealistic",
-  "content": "# Title\\n\\n## 1. Executive Prologue...\\n\\n## 2. Historical Genesis...\\n\\n## 3. Theoretical Pillars..."
-}
-`;
+            const promptPart1 = buildPart1Prompt(keyword, wikiExtract, calendarEntry);
             const p1Res = await callGeminiWithFallback(promptPart1, true, 2200, 12000);
 
             let p1Data = {
-                title: keyword,
-                slug: keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+                title: calendarEntry?.h1 || calendarEntry?.seo_title || keyword,
+                slug: calendarEntry?.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
                 excerpt: `Comprehensive masterclass on ${keyword}.`,
-                metaTitle: `${keyword} Masterclass | Stiknex`,
+                metaTitle: (calendarEntry?.seo_title || `${keyword} Masterclass | Stiknex`).slice(0, 60),
                 metaDescription: `Comprehensive guide, practical frameworks, and strategies for ${keyword}.`,
                 category: "Productivity",
-                keywords: `${keyword}, productivity, tools, stiknex`,
+                keywords: calendarEntry
+                    ? [calendarEntry.target_keyword, ...calendarEntry.supportingKeywords].join(', ')
+                    : `${keyword}, productivity, tools, stiknex`,
                 content: p1Res.text
             };
 
@@ -342,7 +434,7 @@ RULES: Output STRICTLY as valid JSON with NO markdown backticks around the json:
             }
 
             // Prevent overwriting already published articles
-            let cleanSlug = (p1Data.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/^-|-$/g, '');
+            let cleanSlug = (calendarEntry?.slug || p1Data.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/^-|-$/g, '');
             const existingPublished = await Blog.findOne({ slug: cleanSlug, published: true });
             if (existingPublished) {
                 cleanSlug = `${cleanSlug}-${Date.now().toString().slice(-4)}`;
@@ -375,6 +467,9 @@ RULES: Output STRICTLY as valid JSON with NO markdown backticks around the json:
                     keywords: p1Data.keywords || `${keyword}, productivity, stiknex`,
                     trendKeyword: keyword,
                     trendScore: trendScore,
+                    sourceResearch: calendarEntry
+                        ? "90-Day Content Calendar (SEO/AIO/GEO) + Gemini Analysis"
+                        : (wikiExtract ? "Wikipedia + Gemini Analysis" : "Gemini Research"),
                     imageUrl: finalImageUrl,
                     imageAlt: p1Data.title,
                     wordCount: draftWords,
@@ -390,11 +485,12 @@ RULES: Output STRICTLY as valid JSON with NO markdown backticks around the json:
                 success: true,
                 step: 1,
                 nextStep: 2,
+                sourceMode,
                 slug: draftDoc.slug,
                 title: draftDoc.title,
                 wordCount: draftWords,
                 published: false,
-                message: `Step 1/4 completed: Architecture initialized with ${draftWords} words.`
+                message: `Step 1/4 completed (${sourceMode}): Architecture initialized with ${draftWords} words.`
             });
         }
 
@@ -405,20 +501,8 @@ RULES: Output STRICTLY as valid JSON with NO markdown backticks around the json:
             if (!draft) return res.status(404).json({ error: `Draft not found for slug: ${reqSlug}` });
             if (draft.published) return res.status(400).json({ error: "Cannot modify already published article." });
 
-            const promptPart2 = `
-Write PART 2 of the masterclass handbook on "${draft.trendKeyword || draft.title}".
-SECTIONS TO WRITE (Target 1000 to 1200 words):
-## 4. Operational Frameworks & Methodological Blueprints
-Deeply explain the core systems, mental models, and structured methodologies.
-## 5. Step-by-Step Practical Execution Guide
-Provide an actionable, step-by-step implementation blueprint that readers can execute immediately.
-## 6. Comparative Tradeoff Matrix
-Include a comprehensive Markdown comparison table evaluating traditional vs modern approaches, tradeoffs, and performance metrics.
-## 7. In-Depth Real-World Case Studies
-Deconstruct two concrete real-world case studies with background, challenges, interventions, and documented outcomes.
-
-RULES: Highly descriptive, multi-paragraph sections. Output directly in clean Markdown without backticks.
-`;
+            const calendarEntry = findCalendarEntry(draft.slug, draft.trendKeyword);
+            const promptPart2 = buildPart2Prompt(draft.trendKeyword || draft.title, calendarEntry);
             const p2Res = await callGeminiWithFallback(promptPart2, false, 2200, 12000);
             const p2Text = p2Res.text.replace(/^```markdown/gi, '').replace(/^```/g, '').trim();
 
@@ -456,22 +540,8 @@ RULES: Highly descriptive, multi-paragraph sections. Output directly in clean Ma
             if (!draft) return res.status(404).json({ error: `Draft not found for slug: ${reqSlug}` });
             if (draft.published) return res.status(400).json({ error: "Cannot modify already published article." });
 
-            const promptPart3 = `
-Write PART 3 of the masterclass handbook on "${draft.trendKeyword || draft.title}".
-SECTIONS TO WRITE (Target 1000 to 1200 words):
-## 8. Common Traps, Subtle Misconceptions & Counter-Strategies
-Analyze nuanced pitfalls, cognitive biases, and exact mitigation tactics.
-## 9. Digital Workspace Systems & External Cognition Workflows
-Explain how to integrate visual artifacts, digital notes, and thinking systems into daily workflows.
-## 10. Frequently Asked Questions (FAQ)
-Provide 4-5 thorough, multi-paragraph answers addressing the most critical reader questions.
-## 11. Conclusion & Strategic Synthesis
-Deliver a powerful, actionable summary synthesizing the major takeaways.
-## 12. Authoritative Sources & Further Reading
-List 3-5 real, verified citations in format: - [Title](https://...) (using Wikipedia, research papers, or educational resources).
-
-RULES: Highly descriptive, authoritative paragraphs. Output directly in clean Markdown without backticks.
-`;
+            const calendarEntry = findCalendarEntry(draft.slug, draft.trendKeyword);
+            const promptPart3 = buildPart3Prompt(draft.trendKeyword || draft.title, calendarEntry);
             const p3Res = await callGeminiWithFallback(promptPart3, false, 2200, 12000);
             const p3Text = p3Res.text.replace(/^```markdown/gi, '').replace(/^```/g, '').trim();
 
@@ -633,34 +703,7 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
         // ALL-IN-ONE MODE (For Cron, CLI Scripts & Local Test Runs)
         // -----------------------------------------------------------------
 
-        let keyword = (query.keyword || body.keyword || '').trim();
-        let trendScore = 85;
-
-        if (!keyword) {
-            const existingBlogs = await Blog.find({}, { trendKeyword: 1, title: 1 });
-            const usedKeywords = new Set(existingBlogs.map(b => (b.trendKeyword || '').toLowerCase().trim()).filter(Boolean));
-            const usedTitles = new Set(existingBlogs.map(b => (b.title || '').toLowerCase().trim()).filter(Boolean));
-
-            const topTrend = await Trend.findOne({
-                status: { $ne: 'ignored' },
-                keyword: { $nin: Array.from(usedKeywords) }
-            }).sort({ relevanceScore: -1, trendScore: -1 });
-
-            if (topTrend) {
-                keyword = topTrend.keyword;
-                trendScore = topTrend.trendScore || 90;
-                topTrend.status = 'covered';
-                await topTrend.save();
-            } else {
-                const availableEvergreens = EVERGREEN_TOPICS.filter(
-                    t => !usedTitles.has(t.toLowerCase()) && !usedKeywords.has(t.toLowerCase())
-                );
-                keyword = availableEvergreens.length > 0 
-                    ? availableEvergreens[Math.floor(Math.random() * availableEvergreens.length)]
-                    : EVERGREEN_TOPICS[Math.floor(Math.random() * EVERGREEN_TOPICS.length)];
-                trendScore = 80;
-            }
-        }
+        const { keyword, trendScore, calendarEntry, sourceMode } = await selectNextBlogTopic(query, body);
 
         let wikiExtract = "";
         let wikiImageUrl = "";
@@ -681,67 +724,11 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
             }
         } catch (_) {}
 
-        const promptPart1 = `
-You are a distinguished investigative author writing for "Stiknex".
-Write PART 1 of an encyclopedic masterclass on: "${keyword}".
-Reference: ${wikiExtract ? wikiExtract.slice(0, 1500) : 'Authoritative contemporary knowledge.'}
+        const promptPart1 = buildPart1Prompt(keyword, wikiExtract, calendarEntry);
+        const promptPart2 = buildPart2Prompt(keyword, calendarEntry);
+        const promptPart3 = buildPart3Prompt(keyword, calendarEntry);
 
-SECTIONS TO WRITE (Target 1100 to 1300 words):
-# [Authoritative Masterclass Title]
-## 1. Executive Prologue & Contemporary Relevance
-Explore foundational definitions, current cultural and technological landscape, and core pain points.
-## 2. Historical Genesis & Milestone Timeline
-Document the evolutionary timeline, pivotal discoveries, pioneers, and paradigm shifts.
-## 3. Theoretical Pillars & Cognitive Foundations
-Examine the underlying mechanisms, cognitive psychology models, neuroscience principles, and theoretical frameworks.
-
-RULES: Output STRICTLY as valid JSON with NO markdown backticks:
-{
-  "title": "Authoritative Masterclass Title",
-  "slug": "url-friendly-slug",
-  "excerpt": "Detailed 150-160 character summary...",
-  "metaTitle": "SEO title under 60 chars",
-  "metaDescription": "SEO description under 160 chars",
-  "category": "Productivity",
-  "keywords": "keyword1, keyword2, keyword3, keyword4, keyword5",
-  "imagePrompt": "Cinematic visual representing ${keyword}, 8k photorealistic",
-  "content": "# Title\\n\\n## 1. Executive Prologue...\\n\\n## 2. Historical Genesis...\\n\\n## 3. Theoretical Pillars..."
-}
-`;
-
-        const promptPart2 = `
-Write PART 2 of an authoritative masterclass on "${keyword}".
-SECTIONS TO WRITE (Target 1100 to 1300 words):
-## 4. Operational Frameworks & Methodological Blueprints
-Deeply explain the core systems, mental models, and structured methodologies.
-## 5. Step-by-Step Practical Execution Guide
-Provide an actionable, step-by-step implementation blueprint that readers can execute immediately.
-## 6. Comparative Tradeoff Matrix
-Include a comprehensive Markdown comparison table evaluating traditional vs modern approaches, tradeoffs, and performance metrics.
-## 7. In-Depth Real-World Case Studies
-Deconstruct two concrete real-world case studies with background, challenges, interventions, and documented outcomes.
-
-RULES: Rich, multi-paragraph sections. Output directly in clean Markdown without backticks.
-`;
-
-        const promptPart3 = `
-Write PART 3 of an authoritative masterclass on "${keyword}".
-SECTIONS TO WRITE (Target 1100 to 1300 words):
-## 8. Common Traps, Subtle Misconceptions & Counter-Strategies
-Analyze nuanced pitfalls, cognitive biases, and exact mitigation tactics.
-## 9. Digital Workspace Systems & External Cognition Workflows
-Explain how to integrate visual artifacts, digital notes, and thinking systems into daily workflows.
-## 10. Frequently Asked Questions (FAQ)
-Provide 4-5 thorough, multi-paragraph answers addressing the most critical reader questions.
-## 11. Conclusion & Strategic Synthesis
-Deliver a powerful, actionable summary synthesizing the major takeaways.
-## 12. Authoritative Sources & Further Reading
-List 3-5 real, verified citations in format: - [Title](https://...) (using Wikipedia, research papers, or educational resources).
-
-RULES: Authoritative paragraphs. Output directly in clean Markdown without backticks.
-`;
-
-        console.log(`[BlogEngine] Initiating parallel generation for "${keyword}"...`);
+        console.log(`[BlogEngine] Initiating parallel generation (${sourceMode}) for "${keyword}"...`);
         const startTime = Date.now();
 
         const p1Promise = callGeminiWithFallback(promptPart1, true, 1800, 13000);
@@ -753,13 +740,15 @@ RULES: Authoritative paragraphs. Output directly in clean Markdown without backt
         console.log(`[BlogEngine] Parallel parts completed in ${((Date.now() - startTime) / 1000).toFixed(2)}s`);
 
         let articleData = {
-            title: keyword,
-            slug: keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+            title: calendarEntry?.h1 || calendarEntry?.seo_title || keyword,
+            slug: calendarEntry?.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
             excerpt: `Comprehensive masterclass and actionable strategies on ${keyword}.`,
-            metaTitle: `${keyword} Masterclass | Stiknex`,
+            metaTitle: (calendarEntry?.seo_title || `${keyword} Masterclass | Stiknex`).slice(0, 60),
             metaDescription: `Comprehensive guide, practical frameworks, and strategies for ${keyword}.`,
             category: "Productivity",
-            keywords: `${keyword}, productivity, tools, stiknex`,
+            keywords: calendarEntry
+                ? [calendarEntry.target_keyword, ...calendarEntry.supportingKeywords].join(', ')
+                : `${keyword}, productivity, tools, stiknex`,
             content: p1Res.text
         };
 
@@ -798,7 +787,7 @@ RULES: Authoritative paragraphs. Output directly in clean Markdown without backt
 - [12. Authoritative Sources & Further Reading](#authoritative-sources-further-reading)
 `;
 
-        const cleanSlug = (articleData.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/^-|-$/g, '');
+        const cleanSlug = (calendarEntry?.slug || articleData.slug || keyword.toLowerCase().replace(/[^a-z0-9]+/g, '-')).replace(/^-|-$/g, '');
         let combinedContent = `${p1Content}\n\n${tocMarkdown}\n\n${p2Content}\n\n${p3Content}`;
         combinedContent = injectInternalLinks(combinedContent, cleanSlug);
 
@@ -874,7 +863,9 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
                 keywords: articleData.keywords || `${keyword}, productivity, stiknex`,
                 trendKeyword: keyword,
                 trendScore: trendScore,
-                sourceResearch: wikiExtract ? "Wikipedia + Gemini Analysis" : "Gemini Research",
+                sourceResearch: calendarEntry
+                    ? "90-Day Content Calendar (SEO/AIO/GEO) + Gemini Analysis"
+                    : (wikiExtract ? "Wikipedia + Gemini Analysis" : "Gemini Research"),
                 imageUrl: finalImageUrl,
                 imageAlt: articleData.title,
                 imageSource: wikiImageUrl ? "Wikimedia Commons" : "Pollinations AI (Flux)",
@@ -897,6 +888,7 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
 
         return res.status(isPublished ? 200 : 202).json({
             success: isPublished,
+            sourceMode,
             published: verifiedDoc.published,
             validationStatus: verifiedDoc.validationStatus,
             validationError: verifiedDoc.validationError,
