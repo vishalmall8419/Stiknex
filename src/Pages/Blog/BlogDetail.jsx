@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Loader2, Calendar, Tag, Languages, Sparkles, Zap, BookOpen, Clock } from 'lucide-react';
+import { ArrowLeft, Loader2, Tag, Languages, Sparkles, Zap, BookOpen, Clock, User } from 'lucide-react';
 import LazyImage from '../../Component/LazyImage';
 import PageSEO from '../../Component/SEO/PageSEO';
+import BlogAuthorSidebar from '../../Component/Blog/BlogAuthorSidebar';
 import { useAppContext } from '../../context/AppContext';
 import { FOUNDER_PROFILE_LINKS } from '../../utils/entitySchema';
 
@@ -102,6 +103,27 @@ const BlogDetail = () => {
       });
   }, [id]);
 
+  const activeContent = translatedContent ? translatedContent.fullContent : (post?.fullContent || '');
+
+  const tableOfContents = useMemo(() => {
+    if (!activeContent) return [];
+    const items = [];
+    for (const line of activeContent.split('\n')) {
+      const trimmed = line.trim();
+      if (trimmed.startsWith('## ')) {
+        const rawHeading = trimmed.replace(/^##\s+/, '').replace(/[*_#]/g, '').trim();
+        if (/^table of contents/i.test(rawHeading)) continue;
+        const idSlug = rawHeading
+          .toLowerCase()
+          .replace(/^[\d.]+\s*/, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        if (idSlug) items.push({ title: rawHeading, id: idSlug });
+      }
+    }
+    return items;
+  }, [activeContent]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
@@ -123,6 +145,10 @@ const BlogDetail = () => {
   }
 
   const coverImage = post.image || '';
+  const publishedDate = post.publishedAt ? new Date(post.publishedAt) : new Date();
+  const badgeDay = String(publishedDate.getDate()).padStart(2, '0');
+  const badgeMonth = publishedDate.toLocaleDateString('en-US', { month: 'short' });
+  const readingMinutes = Math.ceil((post.wordCount || 3000) / 200);
 
   return (
     <div className="relative min-h-screen text-slate-900 dark:text-slate-100 selection:bg-indigo-500/30 font-sans pb-16 w-full max-w-full overflow-x-clip">
@@ -152,13 +178,13 @@ const BlogDetail = () => {
 
 
 
-      <main className="pt-24 sm:pt-28 md:pt-36 px-4 sm:px-6 max-w-4xl mx-auto relative z-10 w-full overflow-x-clip">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-8 w-full">
-          <Link to="/blog" className="inline-flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold hover:-translate-x-2 transition-transform text-sm sm:text-base shrink-0">
+      <main className="pt-24 sm:pt-28 md:pt-32 px-4 sm:px-6 max-w-7xl mx-auto relative z-10 w-full overflow-x-clip">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 mb-6 w-full">
+          <Link to="/blog" className="inline-flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-semibold hover:-translate-x-1 transition-transform text-sm sm:text-base shrink-0">
             <ArrowLeft size={18} /> Back to Articles
           </Link>
-          
-          <button 
+
+          <button
             onClick={handleTranslate}
             disabled={isTranslating}
             className="flex items-center gap-2 px-4 py-2 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 font-bold hover:bg-orange-200 dark:hover:bg-orange-500/30 transition-colors shadow-sm disabled:opacity-70 text-xs sm:text-sm shrink-0 self-start sm:self-auto"
@@ -167,51 +193,70 @@ const BlogDetail = () => {
             {isTranslating ? "Translating..." : (translatedContent ? "Read in English" : "Read in Hindi (हिंदी)")}
           </button>
         </div>
-        
-        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: "easeOut" }} className="w-full">
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-6">
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300">
-              {post.category}
-            </span>
-            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <Calendar size={14} /> {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-            </span>
-            {post.wordCount > 0 && (
-              <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800/50">
-                <BookOpen size={14} /> {post.wordCount.toLocaleString()} words
-              </span>
-            )}
-            <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
-              <Clock size={14} /> {Math.ceil((post.wordCount || 3000) / 200)} min read
-            </span>
-          </div>
 
-          <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight text-slate-900 dark:text-white break-words">
-            {translatedContent ? translatedContent.title : post.title}
-          </h1>
-
-          <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 font-light leading-relaxed mb-10 break-words">
-            {translatedContent ? translatedContent.briefDescription : post.briefDescription}
-          </p>
-        </motion.div>
-
-        {coverImage && (
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.95 }} 
-            animate={{ opacity: 1, scale: 1 }} 
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="w-full h-[30vh] sm:h-[45vh] md:h-[55vh] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl mb-12 border border-slate-200/50 dark:border-slate-800/50"
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left Main Article Card */}
+          <motion.article
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+            className="lg:col-span-8 min-w-0 w-full bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl p-4 sm:p-6 md:p-8 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed break-words overflow-x-clip"
           >
-            <LazyImage src={coverImage} alt={post.title} className="w-full h-full object-cover" />
-          </motion.div>
-        )}
+            {coverImage && (
+              <div className="relative w-full h-[26vh] sm:h-[38vh] md:h-[46vh] rounded-xl overflow-hidden mb-6 border border-slate-100 dark:border-slate-800">
+                <LazyImage src={coverImage} alt={post.title} className="w-full h-full object-cover" />
+                <div className="absolute top-4 left-4 bg-white dark:bg-slate-900 rounded-xl px-3.5 py-2 text-center shadow-md border border-slate-100 dark:border-slate-800">
+                  <div className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white leading-none">
+                    {badgeDay}
+                  </div>
+                  <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                    {badgeMonth}
+                  </div>
+                </div>
+              </div>
+            )}
 
-        <motion.article 
-          initial={{ opacity: 0, y: 40 }} 
-          animate={{ opacity: 1, y: 0 }} 
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="w-full max-w-full bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl p-4 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl border border-white/50 dark:border-slate-800/80 shadow-md text-base sm:text-lg text-slate-700 dark:text-slate-300 leading-relaxed space-y-6 break-words overflow-x-clip"
-        >
+            {/* Meta Row matching reference layout */}
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <span className="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <User size={13} />
+                </span>
+                By Vishal Mall
+              </span>
+              <span className="inline-flex items-center gap-2 font-medium">
+                <span className="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <Tag size={13} />
+                </span>
+                {post.category}
+              </span>
+              <span className="inline-flex items-center gap-2 font-medium">
+                <span className="w-7 h-7 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                  <Clock size={13} />
+                </span>
+                {readingMinutes} min read
+              </span>
+              {post.wordCount > 0 && (
+                <span className="inline-flex items-center gap-2 font-semibold text-emerald-700 dark:text-emerald-400">
+                  <span className="w-7 h-7 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <BookOpen size={13} />
+                  </span>
+                  {post.wordCount.toLocaleString()} words
+                </span>
+              )}
+            </div>
+
+            <hr className="border-slate-200/80 dark:border-slate-800 my-5" />
+
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold mb-4 leading-tight text-slate-900 dark:text-white break-words">
+              {translatedContent ? translatedContent.title : post.title}
+            </h1>
+
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8 break-words">
+              {translatedContent ? translatedContent.briefDescription : post.briefDescription}
+            </p>
+
+            <div className="space-y-6">
           {(translatedContent ? translatedContent.fullContent : post.fullContent).split('\n').map((paragraph, idx) => {
             const trimmed = paragraph.trim();
             if (!trimmed) return null;
@@ -275,45 +320,27 @@ const BlogDetail = () => {
             return <p key={idx} className="mb-6 last:mb-0 text-base sm:text-lg leading-relaxed text-slate-700 dark:text-slate-300 break-words" dangerouslySetInnerHTML={{ __html: html }} />;
           })}
 
-          {post.keywords && post.keywords.length > 0 && (
-            <div className="mt-12 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2 not-prose max-w-full overflow-hidden">
-              <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400 mr-2 font-medium text-sm shrink-0">
-                <Tag size={16} /> Tags:
-              </span>
-              {post.keywords.map((kw, i) => (
-                <span key={i} className="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 [overflow-wrap:anywhere] break-words max-w-full">
-                  #{kw}
-                </span>
-              ))}
             </div>
-          )}
 
-          {/* Author Box */}
-          <aside
-            aria-label="About the author"
-            className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-4 not-prose"
-          >
-            <p className="text-sm font-bold text-slate-900 dark:text-white">
-              Written by Vishal Mall
-            </p>
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-              <Link to="/about" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                About Vishal Mall
-              </Link>
-              {FOUNDER_PROFILE_LINKS.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:underline"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </div>
-          </aside>
-        </motion.article>
+            {post.keywords && post.keywords.length > 0 && (
+              <div className="mt-12 pt-6 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-2 not-prose max-w-full overflow-hidden">
+                <span className="flex items-center gap-2 text-slate-500 dark:text-slate-400 mr-2 font-medium text-sm shrink-0">
+                  <Tag size={16} /> Tags:
+                </span>
+                {post.keywords.map((kw, i) => (
+                  <span key={i} className="px-3 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 [overflow-wrap:anywhere] break-words max-w-full">
+                    #{kw}
+                  </span>
+                ))}
+              </div>
+            )}
+          </motion.article>
+
+          {/* Right Sidebar matching reference design */}
+          <div className="lg:col-span-4 min-w-0">
+            <BlogAuthorSidebar tableOfContents={tableOfContents} />
+          </div>
+        </div>
       </main>
 
       {/* Global Clean Footer */}

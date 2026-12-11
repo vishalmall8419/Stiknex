@@ -7,7 +7,7 @@ const Button = ({ logo, data, path }) => {
     <NavLink
       key={path}
        to={path}
-      end={path === "/dashboard"}
+      end={path === "/dashboard/admin"}
       className="
  sidebar-link 
 "

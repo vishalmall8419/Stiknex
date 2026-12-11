@@ -45,52 +45,52 @@ const Sidebar = ({ isSidebarOpen, onClose }) => {
   const menuItems = [
     {
       name: "Dashboard",
-      path: "/dashboard",
+      path: "/dashboard/admin",
       icon: LayoutDashboard,
     },
     {
       name: "Analytics",
-      path: "/dashboard/analytics",
+      path: "/dashboard/admin/analytics",
       icon: BarChart3,
     },
     {
       name: "Google Trends",
-      path: "/dashboard/trends",
+      path: "/dashboard/admin/trends",
       icon: TrendingUp,
     },
     {
       name: "Google Calendar",
-      path: "/dashboard/calendar",
+      path: "/dashboard/admin/calendar",
       icon: CalendarDays,
     },
         {
       name: "SEO Intelligence",
-      path: "/dashboard/seo",
+      path: "/dashboard/admin/seo",
       icon: Target,
     },
     {
       name: "Blog Manager",
-      path: "/dashboard/blog",
+      path: "/dashboard/admin/blog",
       icon: PenTool,
     },
     {
       name: "External Projects",
-      path: "/dashboard/external",
+      path: "/dashboard/admin/external",
       icon: Globe,
     },
     {
       name: "Messages & Feedback",
-      path: "/dashboard/messages",
+      path: "/dashboard/admin/messages",
       icon: MessageSquare,
     },
     {
       name: "Review Manager",
-      path: "/dashboard/reviews",
+      path: "/dashboard/admin/reviews",
       icon: Star,
     },
     {
       name: "Site Settings",
-      path: "/dashboard/settings",
+      path: "/dashboard/admin/settings",
       icon: Settings,
     },
   ];

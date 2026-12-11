@@ -2,16 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://stiknex.site/</loc>
-    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/sticky-notes</loc>
-    <lastmod>2026-11-28</lastmod>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://stiknex.site/online-notebook</loc>
-    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/word-counter</loc>
@@ -39,19 +36,15 @@
   </url>
   <url>
     <loc>https://stiknex.site/tools</loc>
-    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/blog</loc>
-    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/about</loc>
-    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/whiteboard</loc>
-    <lastmod>2026-12-03</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/percentage-calculator</loc>
@@ -129,8 +122,24 @@
     <lastmod>2026-11-19</lastmod>
   </url>
   <url>
+    <loc>https://stiknex.site/blog/architecture-of-epargne-modern-wealth-accumulation</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://stiknex.site/blog/mario-kart-world-patch-notes-masterclass-part-1</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
+    <loc>https://stiknex.site/blog/aion-2-patch-notes-masterclass-part-1</loc>
+    <lastmod>2026-12-07</lastmod>
+  </url>
+  <url>
     <loc>https://stiknex.site/blog/journal-deluxe-definitive-masterclass-part-1</loc>
     <lastmod>2026-11-08</lastmod>
+  </url>
+  <url>
+    <loc>https://stiknex.site/blog/michael-letasky-montana-elk-poaching-part-1</loc>
+    <lastmod>2026-12-07</lastmod>
   </url>
   <url>
     <loc>https://stiknex.site/blog/productivity-systems-2026-masterclass-part-1</loc>
