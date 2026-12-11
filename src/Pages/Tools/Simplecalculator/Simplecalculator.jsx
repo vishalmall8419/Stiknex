@@ -552,7 +552,7 @@ export default function SimpleCalculator({ tool, seoData }) {
   };
 
   return (
-    <div className="fixed inset-0 lg:relative lg:inset-auto w-full h-[100dvh] lg:min-h-screen flex flex-col justify-between overflow-hidden select-none font-sans bg-gradient-to-b from-[#EBF2F9] via-[#E2EDF7] to-[#D6E5F2] dark:from-[#0E141D] dark:via-[#0A0E15] dark:to-[#070A0E] text-slate-800 dark:text-slate-100 transition-colors duration-300">
+    <div className="fixed inset-0 lg:relative lg:inset-auto w-full h-[100dvh] lg:min-h-screen pb-14 md:pb-0 flex flex-col justify-between overflow-y-auto no-scrollbar select-none font-sans bg-gradient-to-b from-[#EBF2F9] via-[#E2EDF7] to-[#D6E5F2] dark:from-[#0E141D] dark:via-[#0A0E15] dark:to-[#070A0E] text-slate-800 dark:text-slate-100 transition-colors duration-300">
 
       {/* ─── DESKTOP FULL-SCREEN WORKSTATION (>= lg) ─── */}
       {isDesktop ? (
@@ -645,11 +645,11 @@ export default function SimpleCalculator({ tool, seoData }) {
                     <button
                       type="button"
                       onClick={copyResult}
-                      className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer bg-white/80 hover:bg-white text-slate-600 hover:text-blue-600 shadow-xs dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 dark:hover:text-blue-400"
-                      title="Copy calculated result"
+                      aria-label={copied ? "Copied" : "Copy calculated result"}
+                      className="flex items-center justify-center w-7 h-7 rounded-full transition-all cursor-pointer bg-white/80 hover:bg-white text-slate-600 hover:text-blue-600 shadow-xs dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 dark:hover:text-blue-400"
+                      title={copied ? "Copied" : "Copy calculated result"}
                     >
                       {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                      <span>{copied ? "Copied" : "Copy Result"}</span>
                     </button>
 
                     <div className="flex items-center gap-2">
@@ -667,7 +667,7 @@ export default function SimpleCalculator({ tool, seoData }) {
                   </div>
 
                   {/* Expression Tape */}
-                  <div className="flex-1 flex flex-col justify-end text-right overflow-y-auto no-scrollbar py-2 my-auto">
+                  <div className="flex-1 min-h-[26px] flex flex-col justify-end text-right overflow-y-auto no-scrollbar py-0.5">
                     <div className="text-xl sm:text-2xl font-mono font-medium text-slate-500 dark:text-slate-400 tracking-wider break-all leading-relaxed text-right select-text">
                       {expr || (lastCalculated !== null ? String(lastCalculated) : " ")}
                     </div>
@@ -913,8 +913,8 @@ export default function SimpleCalculator({ tool, seoData }) {
         </div>
       ) : (
         /* ─── MOBILE VIEW (< lg): HANDHELD CHASSIS ─── */
-        <main className="w-full flex-1 h-full flex flex-col justify-between p-0 overflow-hidden min-h-0">
-          <div className="w-full max-w-md h-full flex flex-col justify-between px-3.5 sm:px-5 pt-2 pb-[max(2.25rem,calc(env(safe-area-inset-bottom)+1.5rem))] sm:pb-10 mx-auto relative transition-all">
+        <main className="w-full flex-1 h-full flex flex-col justify-between p-0 overflow-y-auto no-scrollbar min-h-0">
+          <div className="w-full max-w-md h-full flex flex-col justify-between px-3.5 sm:px-5 pt-2 pb-1 sm:pb-2 mx-auto relative transition-all">
 
             {/* ─── Top Bar: Menu Button, Title Badge, History & Theme Toggle ─── */}
             <div className="shrink-0 flex items-center justify-between pt-1 pb-2 sm:pb-3 px-1 border-b border-black/5 dark:border-white/5">
@@ -979,19 +979,19 @@ export default function SimpleCalculator({ tool, seoData }) {
             </div>
 
             {/* ─── Screen Display Area (All space allocated here between Copy and Result, UI never shakes) ─── */}
-            <div className="flex-1 flex flex-col justify-between text-right px-2 py-2 sm:py-3 min-h-0 overflow-hidden">
+            <div className="flex-1 flex flex-col justify-between text-right px-2 py-0.5 min-h-[80px] overflow-hidden">
               {/* Top Row: Copy Button & 16-digit Badge */}
               <div className="shrink-0 flex items-center justify-between pb-1">
                 <button
                   type="button"
                   onClick={copyResult}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer
+                  aria-label={copied ? "Copied" : "Copy calculated result"}
+                  className="flex items-center justify-center w-7 h-7 rounded-full transition-all cursor-pointer
                     bg-white/80 hover:bg-white text-slate-600 hover:text-blue-600 shadow-xs
                     dark:bg-white/10 dark:hover:bg-white/15 dark:text-slate-300 dark:hover:text-blue-400"
-                  title="Copy calculated result"
+                  title={copied ? "Copied" : "Copy calculated result"}
                 >
                   {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
-                  <span>{copied ? "Copied" : "Copy"}</span>
                 </button>
 
                 {currentSegmentDigits >= 14 && (
@@ -1002,16 +1002,16 @@ export default function SimpleCalculator({ tool, seoData }) {
               </div>
 
               {/* Middle Expression Tape: Fills all the vertical space where typing happens! Keypad stays still! */}
-              <div className="flex-1 flex flex-col justify-end text-right overflow-y-auto no-scrollbar py-2 my-auto">
-                <div className="text-lg sm:text-xl font-medium text-slate-500 dark:text-slate-400 tracking-wider break-all leading-relaxed text-right select-text font-mono">
+              <div className="flex-1 min-h-[20px] flex flex-col justify-end text-right overflow-y-auto no-scrollbar py-0">
+                <div className="text-base sm:text-lg font-medium text-slate-500 dark:text-slate-400 tracking-wider break-all leading-snug text-right select-text font-mono">
                   {expr || (lastCalculated !== null ? String(lastCalculated) : " ")}
                 </div>
               </div>
 
               {/* Large Bold Result Display (= 12,454) right above the keypad */}
               <div className="shrink-0 text-right py-1 overflow-x-auto no-scrollbar">
-                <div className="text-4xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight break-all select-all font-mono inline-flex items-baseline justify-end flex-wrap">
-                  <span className="text-slate-400 dark:text-slate-500 font-light mr-1.5 text-3xl sm:text-4xl">=</span>
+                <div className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight whitespace-nowrap select-all font-mono inline-flex items-baseline justify-end">
+                  <span className="text-slate-400 dark:text-slate-500 font-light mr-1.5 text-2xl sm:text-3xl">=</span>
                   <span>{formattedResult}</span>
                 </div>
               </div>
@@ -1213,40 +1213,6 @@ export default function SimpleCalculator({ tool, seoData }) {
           </div>
         )}
       </AnimatePresence>
-
-      {/* ─── Floatable / Draggable Help Button (?) Container ─── */}
-      <div
-        ref={constraintsRef}
-        className="fixed inset-0 pointer-events-none z-30 overflow-hidden"
-      >
-        <motion.button
-          type="button"
-          drag
-          dragConstraints={constraintsRef}
-          dragElastic={0.08}
-          dragMomentum={false}
-          onDragStart={() => {
-            isDraggingRef.current = true;
-          }}
-          onDragEnd={() => {
-            setTimeout(() => {
-              isDraggingRef.current = false;
-            }, 80);
-          }}
-          onClick={() => {
-            if (isDraggingRef.current) return;
-            setIsHelpOpen(true);
-          }}
-          whileDrag={{ scale: 1.15, cursor: "grabbing" }}
-          whileHover={{ scale: 1.08 }}
-          whileTap={{ scale: 0.94 }}
-          className="fixed top-20 right-4 pointer-events-auto touch-none w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-white/95 dark:bg-slate-800/95 text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-slate-700 shadow-xl shadow-slate-900/15 hover:shadow-indigo-500/25 transition-shadow cursor-grab active:cursor-grabbing backdrop-blur-md select-none"
-          title="Calculator Guide & Help (Drag anywhere to move)"
-          aria-label="Calculator Help (Draggable)"
-        >
-          <HelpCircle size={20} className="text-indigo-600 dark:text-indigo-400 pointer-events-none" />
-        </motion.button>
-      </div>
 
       {/* ─── Universal Stiknex Tool Sidebar Drawer ─── */}
       <ToolSidebarDrawer

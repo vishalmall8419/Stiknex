@@ -217,10 +217,47 @@ const EVERGREEN_TOPICS = [
     "QR Codes and Physical-to-Digital Workflows: Frictionless Sharing Systems"
 ];
 
+const EXTRA_PRODUCTIVITY_TOPICS = [
+    "Why Online Sticky Notes Outperform Paper Pads for Remote Brainstorming",
+    "Zero-Login Note-Taking: Privacy Benefits of Local-First Browser Notepads",
+    "End-to-End Encrypted Device Sync: Sharing Notes Between Phone and Laptop via QR",
+    "Infinite Canvas Whiteboarding: Visual System Design Without Heavy Software",
+    "Excalidraw Workflows for Engineers: Architecture Diagrams in Seconds",
+    "Word Count and Reading Time Benchmarks for Essays, Blogs, and Speeches",
+    "Character Limits Explained: Crafting Better Titles, Meta Descriptions, and Posts",
+    "Client-Side PDF Merging and Splitting: Keeping Sensitive Documents Off Cloud Servers",
+    "JSON Formatting and Validation Best Practices for API Developers",
+    "Regex Testing Techniques: Debugging Pattern Matching in the Browser",
+    "Scientific Calculator Tips for Students: Trigonometry, Logs, and Exponents",
+    "Percentage Change, Discounts, and Ratio Math for Everyday Decisions",
+    "EMI and Loan Amortization: Planning Personal Finance Without Spreadsheets",
+    "SIP Compounding Explained: Long-Term Wealth Estimation with Online Calculators",
+    "Metric vs Imperial Unit Conversions: Avoiding Costly Measurement Mistakes",
+    "Data Storage Units Demystified: Binary KiB/MiB vs Decimal KB/MB Standards",
+    "Live Currency Conversion Strategies for Freelancers and International Teams",
+    "Touch Typing Mastery: Building 80+ WPM Speed with Home-Row Drills",
+    "Code Typing Practice for Developers: Reducing Syntax Friction and Typos",
+    "Color Theory for Web Designers: Working Across HEX, RGB, and HSL Spaces",
+    "Image Compression Without Quality Loss: Faster Web Pages in the Browser",
+    "Base64 Encoding and Image-to-Data-URI Workflows for Frontend Engineers",
+    "UUID Generation and Hash Verification: Client-Side Security Utilities",
+    "JWT Decoding Explained: Inspecting Auth Tokens Safely in Your Browser",
+    "Unix Timestamp and Time Zone Conversion for Distributed Engineering Teams",
+    "Pomodoro Focus Intervals and Countdown Timers for Deep Study Sessions",
+    "Digital Checklists and Priority Matrices for Daily Task Execution",
+    "Markdown to HTML Workflows: Publishing Clean Documentation Faster",
+    "Text Diff Comparison: Spotting Subtle Edits in Drafts and Config Files",
+    "URL Shorteners with Privacy-Friendly Click Analytics for Creators",
+    "Invoice and Receipt Generation for Solo Freelancers Without Subscriptions",
+    "Keyboard Shortcuts and Command Palettes: Saving Hours Every Week"
+];
+
+const ALL_EVERGREEN_TOPICS = [...EVERGREEN_TOPICS, ...EXTRA_PRODUCTIVITY_TOPICS];
+
 /**
  * Selects the next blog topic:
  * - Uses 90_day_content_calendar.csv 2 days/week (Tue & Fri UTC) or when `?source=calendar` is passed.
- * - Falls back to Google Trends (and then EVERGREEN_TOPICS) on all other days or when calendar items are exhausted.
+ * - Falls back to Google Trends (and then ALL_EVERGREEN_TOPICS) on all other days or when calendar items are exhausted.
  */
 async function selectNextBlogTopic(query = {}, body = {}) {
     let keyword = (query.keyword || body.keyword || '').trim();
@@ -263,12 +300,12 @@ async function selectNextBlogTopic(query = {}, body = {}) {
         topTrend.status = 'covered';
         await topTrend.save();
     } else {
-        const availableEvergreens = EVERGREEN_TOPICS.filter(
+        const availableEvergreens = ALL_EVERGREEN_TOPICS.filter(
             t => !usedTitles.has(t.toLowerCase()) && !usedKeywords.has(t.toLowerCase())
         );
         keyword = availableEvergreens.length > 0
             ? availableEvergreens[Math.floor(Math.random() * availableEvergreens.length)]
-            : EVERGREEN_TOPICS[Math.floor(Math.random() * EVERGREEN_TOPICS.length)];
+            : ALL_EVERGREEN_TOPICS[Math.floor(Math.random() * ALL_EVERGREEN_TOPICS.length)];
         trendScore = 80;
         sourceMode = 'evergreen';
     }
@@ -660,8 +697,8 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
             };
             const validation = validateBlogArticle(articleData);
 
-            const isPublished = validation.valid && validation.wordCount >= 3000;
-            const validationStatus = isPublished ? 'passed' : 'failed';
+            const isValid = validation.valid && validation.wordCount >= 3000;
+            const validationStatus = isValid ? 'passed' : 'failed';
             const validationError = validation.errors.join('; ');
 
             const updatedBlog = await Blog.findByIdAndUpdate(
@@ -673,15 +710,15 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
                     validationError,
                     tableOfContents: validation.tableOfContents,
                     sources: validation.sources,
-                    published: isPublished,
-                    publishedAt: isPublished ? (draft.publishedAt || new Date()) : undefined,
+                    // Save as draft (published: false) for admin review via BlogManager
+                    published: false,
                     updatedAt: new Date()
                 },
                 { returnDocument: 'after' }
             );
 
-            return res.status(isPublished ? 200 : 202).json({
-                success: isPublished,
+            return res.status(isValid ? 200 : 202).json({
+                success: isValid,
                 published: updatedBlog.published,
                 step: 4,
                 complete: true,
@@ -874,8 +911,7 @@ RULES: Rich, highly descriptive paragraphs. DO NOT repeat existing paragraphs. F
                 validationError,
                 tableOfContents: validation.tableOfContents,
                 sources: validation.sources,
-                published: isPublished,
-                publishedAt: isPublished ? new Date() : undefined,
+                published: false,
                 updatedAt: new Date()
             },
             { upsert: true, returnDocument: 'after' }

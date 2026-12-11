@@ -3,6 +3,9 @@ import { useSearchParams, Link } from "react-router-dom";
 import AppShell from "../../Component/Layout/AppShell";
 import { useAppContext } from "../../context/AppContext";
 import PageSEO from "../../Component/SEO/PageSEO";
+import WorkspaceSeoSection from "../../Component/SEO/WorkspaceSeoSection";
+import { seoConfig } from "../../utils/seoConfig";
+import { TIER1_RELATED_TOOLS } from "../../data/tier1RelatedTools";
 import {
   Plus,
   Search,
@@ -674,11 +677,11 @@ const WhiteboardDashboard = () => {
   return (
     <AppShell>
       <PageSEO
-        title="Free Online Whiteboard – Infinite Sketchpad | Stiknex"
-        description="Free online whiteboard powered by Excalidraw. Sketch, diagram and brainstorm on an infinite canvas with shapes, arrows and freehand drawing."
+        title={seoConfig["/whiteboard"].title}
+        description={seoConfig["/whiteboard"].description}
         path="/whiteboard"
         type="webapp"
-        keywords="free online whiteboard, excalidraw, vector sketchpad, digital whiteboard, online drawing board, whiteboard app, free sketch tool, mindmap"
+        keywords={seoConfig["/whiteboard"].keywords}
       />
 
       <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#0B0F17] transition-colors py-8">
@@ -1323,6 +1326,14 @@ const WhiteboardDashboard = () => {
           </div>
         </div>
       </div>
+      <WorkspaceSeoSection
+        content={{
+          heading: seoConfig["/whiteboard"]?.h1 || "Free Online Whiteboard",
+          subheading: seoConfig["/whiteboard"]?.description,
+          faqs: seoConfig["/whiteboard"]?.faqs || [],
+          relatedTools: TIER1_RELATED_TOOLS["/whiteboard"] || []
+        }}
+      />
     </AppShell>
   );
 };

@@ -122,12 +122,13 @@ async function run() {
       const blogSchema = new mongoose.Schema({
         slug: String,
         published: Boolean,
+        noIndex: Boolean,
         publishedAt: Date,
         updatedAt: Date,
         validationStatus: String
       }, { collection: 'blogs' });
       const BlogModel = mongoose.models.Blog || mongoose.model('Blog', blogSchema);
-      blogs = await BlogModel.find({ published: true, validationStatus: { $ne: 'failed' } })
+      blogs = await BlogModel.find({ published: true, validationStatus: { $ne: 'failed' }, noIndex: { $ne: true } })
         .select('slug publishedAt updatedAt')
         .sort({ publishedAt: -1 })
         .lean();

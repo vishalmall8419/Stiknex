@@ -1,6 +1,7 @@
-import { seoConfig, BASE_URL } from "../src/utils/seoConfig.js";
+import { seoConfig, BASE_URL, isKnownRoute } from "../src/utils/seoConfig.js";
 import { TOOL_SLUGS } from "../src/data/toolSlugs.js";
 import { ALL_TOOLS } from "../src/data/toolsRegistry.js";
+import { WHITELIST_PATHS } from "../api/_utils/sitemapRules.js";
 
 console.log("🔍 Running Stiknex Comprehensive SEO & Indexing Validation...\n");
 
@@ -136,6 +137,26 @@ if (inRegistryNotSeo.length > 0) {
   errors += inRegistryNotSeo.length;
 }
 console.log(`Checked TOOL_SLUGS (${TOOL_SLUGS.size}) <-> ALL_TOOLS (${registrySlugs.size}) <-> seoConfig (${Object.keys(seoConfig).length}) parity.`);
+
+// 8. WHITELIST_PATHS integrity check (every sitemapped route must exist, return 200, be indexable, and self-canonical)
+for (const wPath of WHITELIST_PATHS) {
+  const cfg = seoConfig[wPath];
+  const expected = wPath === "/" ? `${BASE_URL}/` : `${BASE_URL}${wPath}`;
+  if (!cfg) {
+    console.error(`❌ [Whitelist] Missing seoConfig entry for ${wPath}`);
+    errors++;
+  } else if (!isKnownRoute(wPath)) {
+    console.error(`❌ [Whitelist] Route ${wPath} is not in isKnownRoute() (would return 404)`);
+    errors++;
+  } else if (cfg.noIndex) {
+    console.error(`❌ [Whitelist] Route ${wPath} is marked noIndex`);
+    errors++;
+  } else if (cfg.canonical !== expected) {
+    console.error(`❌ [Whitelist] Canonical mismatch for ${wPath}: expected "${expected}", got "${cfg.canonical}"`);
+    errors++;
+  }
+}
+console.log(`Checked ${WHITELIST_PATHS.length} WHITELIST_PATHS routes for 200/indexable/self-canonical compliance.`);
 
 console.log("\n==========================================");
 console.log(`Validation Complete: ${errors} Errors, ${warnings} Warnings`);

@@ -1,4 +1,5 @@
 import { getSeoForPath, isKnownRoute, seoAliases, BASE_URL, SITE_URL } from './_utils/seoConfig.js';
+import { EXCLUDED_PATHS } from './_utils/sitemapRules.js';
 import { extractFaqFromContent } from './_utils/blogValidator.js';
 
 const escAttr = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -11,13 +12,16 @@ import fs from 'fs';
 import path from 'path';
 
 function replaceRootHtml(templateHtml, newRoot) {
+    if (templateHtml.includes('id="stiknex-root-end"')) {
+        return templateHtml.replace(/<div id="root">[\s\S]*?<span id="stiknex-root-end" hidden(?:="")?><\/span>/, () => newRoot);
+    }
     if (templateHtml.includes('<!-- stiknex-root-end -->')) {
-        return templateHtml.replace(/<div id="root">[\s\S]*?<\/div><!-- stiknex-root-end -->/, newRoot);
+        return templateHtml.replace(/<div id="root">[\s\S]*?<\/div><!-- stiknex-root-end -->/, () => newRoot);
     }
-    if (/<div id="root">[\s\S]*?<\/div>\s*<script type="module"/.test(templateHtml)) {
-        return templateHtml.replace(/<div id="root">[\s\S]*?<\/div>\s*<script type="module"/, `${newRoot}\n    <script type="module"`);
+    if (/<div id="root">[\s\S]*<\/div>(?=\s*<(?:script|link|\/body))/.test(templateHtml)) {
+        return templateHtml.replace(/<div id="root">[\s\S]*<\/div>(?=\s*<(?:script|link|\/body))/, () => newRoot);
     }
-    return templateHtml.replace(/<div id="root">[\s\S]*?<\/div>/, newRoot);
+    return templateHtml.replace(/<div id="root">[\s\S]*?<\/div>/, () => newRoot);
 }
 
 export default async function handler(req, res) {
@@ -207,10 +211,17 @@ export default async function handler(req, res) {
             html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:description" content="${safeDesc}" />`);
             html = html.replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:image" content="${safeImage}" />`);
 
+            if (blog.noIndex) {
+                html = html.replace(/<meta\s+name="robots"[\s\S]*?>/i, `<meta name="robots" content="noindex, follow" />`);
+                if (!html.includes('content="noindex, follow"')) {
+                    html = html.replace('</head>', `<meta name="robots" content="noindex, follow" />\n</head>`);
+                }
+            }
+
             if (html.includes('<link rel="canonical"')) {
                 html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => `<link rel="canonical" href="${blogUrl}" />`);
             } else {
-                html = html.replace('</head>', `<link rel="canonical" href="${blogUrl}" />\n</head>`);
+                html = html.replace('</head>', () => `<link rel="canonical" href="${blogUrl}" />\n</head>`);
             }
 
             const blogSchemas = [
@@ -227,20 +238,10 @@ export default async function handler(req, res) {
                     ...(blog.category ? { "articleSection": blog.category } : {}),
                     "datePublished": blog.publishedAt || blog.createdAt || new Date().toISOString(),
                     "dateModified": blog.updatedAt || blog.publishedAt || new Date().toISOString(),
-                    "author": {
-                        "@type": "Person",
-                        "name": blog.author || "Vishal Mall",
-                        "url": `${primaryDomain}/about`
-                    },
-                    "publisher": {
-                        "@type": "Organization",
-                        "name": "Stiknex",
-                        "url": primaryDomain,
-                        "logo": {
-                            "@type": "ImageObject",
-                            "url": `${primaryDomain}/Stiknex.png`
-                        }
-                    },
+                    "author": (!blog.author || blog.author === "Vishal Mall")
+                        ? { "@id": `${primaryDomain}/#person` }
+                        : { "@type": "Person", "name": blog.author, "url": `${primaryDomain}/about` },
+                    "publisher": { "@id": `${primaryDomain}/#organization` },
                     "mainEntityOfPage": {
                         "@type": "WebPage",
                         "@id": blogUrl
@@ -316,18 +317,31 @@ export default async function handler(req, res) {
 
         // Dedicated instant SSR shell for /blog listing page
         if (cleanPath === '/blog') {
-            const blogTitle = "Stiknex Blog — Insights on Productivity, AI & Engineering";
-            const blogDesc = "Explore deep-dive technical articles, guides, and thoughts on building scalable apps, full-stack productivity tools, and modern software architectures.";
-            html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${blogTitle}</title>`);
-            html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${blogDesc}" />`);
-            html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/, `<meta property="og:title" content="${blogTitle}" />`);
-            html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, `<meta property="og:description" content="${blogDesc}" />`);
-            html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, `<meta property="og:url" content="${primaryDomain}/blog" />`);
+            const blogSeo = getSeoForPath('/blog');
+            const blogTitle = blogSeo.title;
+            const blogDesc = blogSeo.description;
+            const safeBlogTitle = escAttr(blogTitle);
+            const safeBlogDesc = escAttr(blogDesc);
+            const safeBlogUrl = escAttr(`${primaryDomain}/blog`);
+            html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${safeBlogTitle}</title>`);
+            html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, () => `<meta name="description" content="${safeBlogDesc}" />`);
+            html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:title" content="${safeBlogTitle}" />`);
+            html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:description" content="${safeBlogDesc}" />`);
+            html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:url" content="${safeBlogUrl}" />`);
+            html = html.replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:title" content="${safeBlogTitle}" />`);
+            html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:description" content="${safeBlogDesc}" />`);
+
+            if (blog.noIndex) {
+                html = html.replace(/<meta\s+name="robots"[\s\S]*?>/i, `<meta name="robots" content="noindex, follow" />`);
+                if (!html.includes('content="noindex, follow"')) {
+                    html = html.replace('</head>', `<meta name="robots" content="noindex, follow" />\n</head>`);
+                }
+            }
 
             if (html.includes('<link rel="canonical"')) {
-                html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${primaryDomain}/blog" />`);
+                html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => `<link rel="canonical" href="${safeBlogUrl}" />`);
             } else {
-                html = html.replace('</head>', `<link rel="canonical" href="${primaryDomain}/blog" />\n</head>`);
+                html = html.replace('</head>', () => `<link rel="canonical" href="${safeBlogUrl}" />\n</head>`);
             }
 
             const blogListRoot = `
@@ -432,18 +446,23 @@ export default async function handler(req, res) {
         const canonicalUrl = seo.canonical || (canonicalPath === '/' ? `${primaryDomain}/` : `${primaryDomain}${canonicalPath}`);
         const pageUrl = canonicalUrl;
 
-        html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
-        html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, `<meta name="description" content="${description}" />`);
-        html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/, `<meta property="og:title" content="${title}" />`);
-        html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, `<meta property="og:description" content="${description}" />`);
-        html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, `<meta property="og:url" content="${pageUrl}" />`);
-        html = html.replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:title" content="${title}" />`);
-        html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, `<meta name="twitter:description" content="${description}" />`);
+        const safeTitle = escAttr(title);
+        const safeDescription = escAttr(description);
+        const safePageUrl = escAttr(pageUrl);
+        const safeCanonicalUrl = escAttr(canonicalUrl);
+
+        html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${safeTitle}</title>`);
+        html = html.replace(/<meta\s+name="description"\s+content="[^"]*"\s*\/>/, () => `<meta name="description" content="${safeDescription}" />`);
+        html = html.replace(/<meta\s+property="og:title"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:title" content="${safeTitle}" />`);
+        html = html.replace(/<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:description" content="${safeDescription}" />`);
+        html = html.replace(/<meta\s+property="og:url"\s+content="[^"]*"\s*\/>/, () => `<meta property="og:url" content="${safePageUrl}" />`);
+        html = html.replace(/<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:title" content="${safeTitle}" />`);
+        html = html.replace(/<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/, () => `<meta name="twitter:description" content="${safeDescription}" />`);
 
         if (html.includes('<link rel="canonical"')) {
-            html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${canonicalUrl}" />`);
+            html = html.replace(/<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/, () => `<link rel="canonical" href="${safeCanonicalUrl}" />`);
         } else {
-            html = html.replace('</head>', `<link rel="canonical" href="${canonicalUrl}" />\n</head>`);
+            html = html.replace('</head>', () => `<link rel="canonical" href="${safeCanonicalUrl}" />\n</head>`);
         }
 
         // Schema.org structured data injection for SEO, AEO & Google AI search
@@ -464,34 +483,27 @@ export default async function handler(req, res) {
         ];
 
         if (cleanPath === '/') {
-            pageSchemas.push({
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                "name": "Stiknex",
-                "url": primaryDomain,
-                "description": description,
-                "potentialAction": {
-                    "@type": "SearchAction",
-                    "target": `${primaryDomain}/search?q={search_term_string}`,
-                    "query-input": "required name=search_term_string"
-                }
+            // Base index.html @graph already provides WebSite, Organization, Person, WebApplication, and WebPage
+        } else {
+            // Remove global #application WebApplication node on non-home pages so page-level schema is the single WebApplication
+            html = html.replace(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i, (full, rawJson) => {
+                try {
+                    const parsed = JSON.parse(rawJson);
+                    if (Array.isArray(parsed['@graph'])) {
+                        parsed['@graph'] = parsed['@graph'].filter(node => node['@id'] !== `${primaryDomain}/#application`);
+                        return `<script type="application/ld+json">${JSON.stringify(parsed)}</script>`;
+                    }
+                } catch (_) {}
+                return full;
             });
-        } else if (cleanPath === '/about') {
+            if (cleanPath === '/about') {
             pageSchemas.push({
                 "@context": "https://schema.org",
                 "@type": "AboutPage",
                 "name": title,
                 "url": canonicalUrl,
                 "description": description,
-                "mainEntity": {
-                    "@type": "Organization",
-                    "name": "Stiknex",
-                    "url": primaryDomain,
-                    "founder": {
-                        "@type": "Person",
-                        "name": "Vishal Mall"
-                    }
-                }
+                "mainEntity": { "@id": `${primaryDomain}/#organization` }
             });
         } else {
             pageSchemas.push({
@@ -510,6 +522,7 @@ export default async function handler(req, res) {
                     "priceCurrency": "USD"
                 }
             });
+            }
         }
 
         if (seo.faqs && seo.faqs.length > 0) {
@@ -527,7 +540,8 @@ export default async function handler(req, res) {
             });
         }
 
-        html = html.replace('</head>', `<script type="application/ld+json">${JSON.stringify(pageSchemas)}</script>\n</head>`);
+        const pageSchemasJson = JSON.stringify(pageSchemas).replace(/</g, '\\u003c');
+        html = html.replace('</head>', () => `<script type="application/ld+json">${pageSchemasJson}</script>\n</head>`);
 
         const scopedContent = SCOPED_SEO_CONTENT[cleanPath] || null;
         let scopedHtml = '';
@@ -597,8 +611,9 @@ export default async function handler(req, res) {
 
         
         // Generate categorized tools directory across the 9 primary hubs for comprehensive static HTML internal linking
+        const excludedSet = new Set(EXCLUDED_PATHS);
         const categorizedToolsHtml = TOOL_HUBS.map(hub => {
-            const hubTools = ALL_TOOLS.filter(t => hub.subcategories.includes(t.category));
+            const hubTools = ALL_TOOLS.filter(t => hub.subcategories.includes(t.category) && !excludedSet.has(`/${t.slug}`));
             if (!hubTools.length) return '';
             return `
             <div style="margin-bottom: 24px;">
@@ -724,6 +739,21 @@ export default async function handler(req, res) {
 
     } catch (error) {
         console.error('Error in render-page:', error);
-        res.redirect(302, '/');
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store, max-age=0');
+        return res.status(500).send(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>500 Server Error | Stiknex</title>
+  </head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 48px 16px; text-align: center; color: #0f172a;">
+    <h1 style="font-size: 28px; font-weight: 800;">500 — Temporary Server Error</h1>
+    <p style="color: #64748b; margin: 12px 0 24px;">Something went wrong while rendering this page. Please try again shortly.</p>
+    <a href="${primaryDomain}/" style="display: inline-block; padding: 10px 20px; background: #0f172a; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600;">Return to Stiknex</a>
+  </body>
+</html>`);
     }
 }

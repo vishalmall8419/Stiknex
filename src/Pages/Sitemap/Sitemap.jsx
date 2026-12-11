@@ -38,8 +38,8 @@ export default function Sitemap() {
       darkMode ? "bg-[#0B0F17] text-[#F1F5F9]" : "bg-[#FAF7F2] text-[#1E293B]"
     }`}>
       <PageSEO
-        title="Stiknex HTML Sitemap — All 206+ Tools & Pages Index"
-        description="Comprehensive index of all 206+ client-side productivity tools, calculators, converters, and workspace pages on Stiknex. Local-first, private, and 100% free."
+        title={`Stiknex HTML Sitemap — All ${ALL_TOOLS.length} Tools & Pages Index`}
+        description={`Comprehensive index of all ${ALL_TOOLS.length} client-side productivity tools, calculators, converters, and workspace pages on Stiknex. Local-first, private, and 100% free.`}
         path="/sitemap"
         type="website"
       />

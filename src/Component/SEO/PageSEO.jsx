@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 import { SITE_URL } from "../../utils/seoConfig";
+import {
+  LOGO_URL,
+  SITE_NAME,
+} from "../../utils/entitySchema";
 
-const SITE_NAME = "Stiknex";
-const DEFAULT_IMAGE = `${SITE_URL}/Stiknex.png`;
+const DEFAULT_IMAGE = LOGO_URL;
 
 const setMetaByName = (name, content) => {
   if (!content) return;
@@ -78,46 +81,12 @@ const PageSEO = ({ title, description, path = "/", canonicalPath, image, noIndex
 
     setMetaByName("title", fullTitle);
     setMetaByName("description", description);
-    
-    // Auto-update system: Fetch and append Google Trends data for SEO boost
-    let finalKeywords = keywords || "";
-    
-    const applyKeywords = (kwStr) => {
-        setMetaByName("keywords", kwStr);
-    };
-    
-    // Set initially
-    applyKeywords(finalKeywords);
+    setMetaByName("keywords", keywords || "");
 
-    // Fetch live trends to boost SEO
-    const fetchTrendsKeywords = async () => {
-      try {
-        const cacheKey = "seo_dynamic_trends_keywords";
-        const cached = sessionStorage.getItem(cacheKey);
-        if (cached) {
-          const combined = finalKeywords ? `${finalKeywords}, ${cached}` : cached;
-          applyKeywords(combined);
-          return;
-        }
-
-        const res = await fetch("/api/dashboard-trends?geo=US");
-        const json = await res.json();
-        if (json.success && json.data && json.data.topKeywords) {
-          const trendKws = json.data.topKeywords.slice(0, 8).map(k => k.kw).join(", ");
-          sessionStorage.setItem(cacheKey, trendKws);
-          const combined = finalKeywords ? `${finalKeywords}, ${trendKws}` : trendKws;
-          applyKeywords(combined);
-        }
-      } catch (err) {
-        console.warn("Could not fetch SEO trends for auto-update", err);
-      }
-    };
-    
-    if (!noIndex) {
-      fetchTrendsKeywords();
-    }
-
-    setMetaByName("robots", noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+    const robotsValue = typeof noIndex === "string"
+      ? noIndex
+      : (noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1");
+    setMetaByName("robots", robotsValue);
 
     setCanonical(url);
 
@@ -136,17 +105,17 @@ const PageSEO = ({ title, description, path = "/", canonicalPath, image, noIndex
     // 1. Breadcrumb Schema
     setJsonLd("page-breadcrumb-schema", buildBreadcrumbSchema(path, title));
 
-    // 2. Article / WebApp / Website Schema
+    // 2. Article / WebApp Schema (index.html @graph already provides WebSite, Organization, Person)
     let mainSchema = null;
     if (type === "article") {
       mainSchema = {
         "@context": "https://schema.org",
-        "@type": "Article",
+        "@type": "BlogPosting",
         headline: title,
         image: ogImage,
         datePublished: datePublished || new Date().toISOString(),
-        author: { "@type": "Organization", name: SITE_NAME },
-        publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: DEFAULT_IMAGE } },
+        author: { "@id": `${SITE_URL}/#person` },
+        publisher: { "@id": `${SITE_URL}/#organization` },
         description: description
       };
     } else if (type === "webapp") {
@@ -161,20 +130,21 @@ const PageSEO = ({ title, description, path = "/", canonicalPath, image, noIndex
         ...(Array.isArray(featureList) && featureList.length > 0 ? { featureList } : {}),
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }
       };
-    } else {
-      mainSchema = {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        name: SITE_NAME,
-        url: SITE_URL,
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${SITE_URL}/search?q={search_term_string}`,
-          "query-input": "required name=search_term_string"
-        }
-      };
     }
     setJsonLd("page-main-schema", mainSchema);
+
+    // Avoid duplicate WebApplication nodes when page-level WebApplication is active
+    if (mainSchema?.["@type"] === "WebApplication") {
+      document.querySelectorAll('script[type="application/ld+json"]:not([id])').forEach((s) => {
+        try {
+          const parsed = JSON.parse(s.textContent);
+          if (Array.isArray(parsed["@graph"]) && parsed["@graph"].some((n) => n["@id"] === `${SITE_URL}/#application`)) {
+            parsed["@graph"] = parsed["@graph"].filter((n) => n["@id"] !== `${SITE_URL}/#application`);
+            s.textContent = JSON.stringify(parsed);
+          }
+        } catch (_) {}
+      });
+    }
 
     // 3. FAQ Schema
     if (faqs && faqs.length > 0) {

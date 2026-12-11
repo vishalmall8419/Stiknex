@@ -6,6 +6,7 @@ import LazyImage from '../../Component/LazyImage';
 import PageSEO from '../../Component/SEO/PageSEO';
 import BlogAuthorSidebar from '../../Component/Blog/BlogAuthorSidebar';
 import { useAppContext } from '../../context/AppContext';
+import { FOUNDER_PROFILE_LINKS } from '../../utils/entitySchema';
 
 const StudioBackground = React.memo(() => (
   <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10 bg-[#f7f5ff] dark:bg-[#080a18] transition-colors duration-300">
@@ -151,7 +152,7 @@ const BlogDetail = () => {
 
   return (
     <div className="relative min-h-screen text-slate-900 dark:text-slate-100 selection:bg-indigo-500/30 font-sans pb-16 w-full max-w-full overflow-x-clip">
-      <PageSEO title={post.metaTitle || post.title} description={post.metaDescription || post.briefDescription} image={post.image || undefined} path={`/blog/${id}`} />
+      <PageSEO title={post.metaTitle || post.title} description={post.metaDescription || post.briefDescription} image={post.image || undefined} path={`/blog/${id}`} type="article" datePublished={post.publishedAt} noIndex={post.noIndex ? "noindex, follow" : false} />
       <StudioBackground />
 
       {/* Desktop Navigation Pill */}

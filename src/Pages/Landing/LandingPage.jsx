@@ -28,6 +28,8 @@ import {
 import { useAppContext } from "../../context/AppContext";
 import ExtensionModal from "../../Component/ExtensionModal";
 import AdBanner from "../../Component/Ad/AdBanner";
+import ConnectedPlatformsStrip from "../../Component/ConnectedPlatformsStrip";
+import { seoConfig } from "../../utils/seoConfig";
 
 const HomeBlogSection = lazy(() => import("./HomeBlogSection"));
 
@@ -201,10 +203,11 @@ export default function LandingPage() {
       
       {/* Dynamic SEO Meta Tags */}
       <PageSEO
-        title="Stiknex – Free Online Sticky Notes, Notepad & 200+ Tools"
-        description="Free online sticky notes, rich-text notebook, Excalidraw whiteboard, calculators, converters and more. No sign-up required."
+        title={seoConfig["/"].title}
+        description={seoConfig["/"].description}
         path="/"
         type="website"
+        keywords={seoConfig["/"].keywords}
       />
 
       {/* ========================================================
@@ -812,7 +815,7 @@ export default function LandingPage() {
           {/* Category Quick Chips */}
           <div className="flex flex-wrap gap-2.5">
             {[
-              { label: "Calculators", to: "/basic-calculator" },
+              { label: "Calculators", to: "/scientific-calculator" },
               { label: "Age Calculator", to: "/age-calculator" },
               { label: "Date Calculator", to: "/date-calculator" },
               { label: "Percentage Calculator", to: "/percentage-calculator" },
@@ -981,7 +984,7 @@ export default function LandingPage() {
                   Native gesture navigation, touch-optimized canvas for{" "}
                   <Link to="/sticky-notes" className="text-[#134E5E] dark:text-teal-400 hover:underline font-semibold">sticky notes</Link>,
                   {" "}and instant offline access to your{" "}
-                  <Link to="/online-notepad" className="text-[#134E5E] dark:text-teal-400 hover:underline font-semibold">online notepad</Link>.
+                  <Link to="/online-notebook" className="text-[#134E5E] dark:text-teal-400 hover:underline font-semibold">online notepad</Link>.
                 </p>
               </div>
               <div>
@@ -1177,6 +1180,11 @@ export default function LandingPage() {
       <AdBanner compact format="horizontal" />
 
       {/* ========================================================
+          9C. VERIFIED & CONNECTED PLATFORMS (SEO / GEO / AEO)
+          ======================================================== */}
+      <ConnectedPlatformsStrip darkMode={darkMode} />
+
+      {/* ========================================================
           10. FOOTER (Matching Circle's Studio Footer with Sitemap)
           ======================================================== */}
       <footer className={`border-t py-16 transition-colors ${
@@ -1208,7 +1216,7 @@ export default function LandingPage() {
 
             {/* Col 3: Popular Utilities */}
             <div className="space-y-3 text-xs font-bold text-slate-500 uppercase tracking-wider">
-              <Link to="/basic-calculator" className="block hover:text-[#134E5E] dark:hover:text-teal-400">Calculators</Link>
+              <Link to="/scientific-calculator" className="block hover:text-[#134E5E] dark:hover:text-teal-400">Calculators</Link>
               <Link to="/qr-code-generator" className="block hover:text-[#134E5E] dark:hover:text-teal-400">QR Generator</Link>
               <Link to="/stiknex-typing" className="block hover:text-[#134E5E] dark:hover:text-teal-400">Typing Test</Link>
               <Link to="/blog" className="block hover:text-[#134E5E] dark:hover:text-teal-400">Blog &amp; Tutorials</Link>

@@ -58,6 +58,7 @@ Allow: /
 
 # Prevent search crawling of internal APIs and admin interfaces
 Disallow: /api/
+Disallow: /dashboard
 Disallow: /dashboard/
 Disallow: /stiknex-secure-login-portal
 Disallow: /setup-2fa-admin

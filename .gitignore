@@ -15,7 +15,11 @@ dist-ssr
 
 # Environment variables (Razorpay keys, API URLs)
 .env
+.env.*
 server/.env
+
+# Backups
+backups/
 
 # Editor directories and files
 .vscode/*
