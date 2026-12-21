@@ -1231,6 +1231,9 @@ export default function LandingPage() {
               <p className="text-xs text-slate-500 leading-relaxed">
                 The freeform canvas for thinking, writing &amp; 200+ browser utilities. Created with passion by Vishal Mall.
               </p>
+              <a href="https://tools.cafe/p/stiknex" target="_blank" rel="noopener" className="inline-block pt-1">
+                <img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" loading="lazy" />
+              </a>
             </div>
 
             {/* Col 2: Workspaces */}
