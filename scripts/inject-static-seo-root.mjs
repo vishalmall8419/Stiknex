@@ -188,6 +188,7 @@ ${signatureLoaderHtml}
             <a href="${primaryDomain}/terms-of-service" style="color: #64748b; text-decoration: none;">Terms of Service</a>
             <a href="${primaryDomain}/buy-me-a-coffee" style="color: #64748b; text-decoration: none;">Support Creator</a>
           </div>
+          <a href="https://tools.cafe/p/stiknex" target="_blank" rel="noopener"><img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" /></a>
         </footer>
       </main>
     </div><span id="stiknex-root-end" hidden></span>`;
