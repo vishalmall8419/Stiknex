@@ -35,6 +35,7 @@ const Tools = lazy(
 const IconsApp = lazy(() => import("./Pages/Icons/IconsApp"));
 const FontsApp = lazy(() => import("./Pages/Fonts/FontsApp.jsx"));
 const ClassesApp = lazy(() => import("./Pages/Classes/ClassesApp.jsx"));
+const CertificationApp = lazy(() => import("../certification/CertificationApp.jsx"));
 
 const Notebook = lazy(
   () => import("./Pages/Notebook/Notebook")
@@ -359,6 +360,9 @@ const App = () => {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/terms-of-service" element={<TermsOfService />} />
           <Route path="/contact" element={<ContactUs />} />
+
+          {/* Certification (Issue & Verify with QR / Unique Code) */}
+          <Route path="/certificates/*" element={<CertificationApp />} />
 
           {/* All 200 Clean Tool Slug Routes */}
           <Route
