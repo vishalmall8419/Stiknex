@@ -286,9 +286,12 @@ const AppShell = ({ children, hideNav = false, hideFooter = false, fullWidth = f
                 </button>
                 <a href="https://vishalmall.vercel.app/" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors font-medium">Developer</a>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <a href="https://tools.cafe/p/stiknex" target="_blank" rel="noopener" className="inline-block">
                   <img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" loading="lazy" />
+                </a>
+                <a href="https://launchbison.com" target="_blank" rel="noopener" className="inline-block">
+                  <img src="https://launchbison.com/badge-light.svg" alt="Featured on Launchbison" width="198" height="62" loading="lazy" />
                 </a>
                 <span>&copy; {new Date().getFullYear()} Stiknex. All rights reserved.</span>
               </div>

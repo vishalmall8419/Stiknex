@@ -189,6 +189,7 @@ ${signatureLoaderHtml}
             <a href="${primaryDomain}/buy-me-a-coffee" style="color: #64748b; text-decoration: none;">Support Creator</a>
           </div>
           <a href="https://tools.cafe/p/stiknex" target="_blank" rel="noopener"><img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" /></a>
+          <a href="https://launchbison.com" target="_blank" rel="noopener"><img src="https://launchbison.com/badge-light.svg" alt="Featured on Launchbison" width="198" height="62" /></a>
         </footer>
       </main>
     </div><span id="stiknex-root-end" hidden></span>`;
